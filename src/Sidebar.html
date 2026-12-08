@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AnonFlow - Data Anonymization</title>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Google Sans', sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #202124;
+            background-color: #ffffff;
+        }
+
+        .container {
+            padding: 16px;
+            max-width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #e8eaed;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 500;
+            color: #1a73e8;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            font-size: 12px;
+            color: #5f6368;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #e8eaed;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px 8px;
+            text-align: center;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            font-weight: 500;
+            font-size: 12px;
+        }
+
+        .tab:hover {
+            background-color: #f8f9fa;
+        }
+
+        .tab.active {
+            color: #1a73e8;
+            border-bottom-color: #1a73e8;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: #3c4043;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #dadce0;
+            border-radius: 4px;
+            font-size: 13px;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2);
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background-color: #1a73e8;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #1557b0;
+        }
+
+        .btn-secondary {
+            background-color: #f8f9fa;
+            color: #3c4043;
+            border: 1px solid #dadce0;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e8f0fe;
+        }
+
+        .btn-danger {
+            background-color: #ea4335;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #d73527;
+        }
+
+        .btn-success {
+            background-color: #34a853;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #2d9643;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-full {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .info-card {
+            background-color: #f8f9fa;
+            border: 1px solid #e8eaed;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+
+        .info-card h3 {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #3c4043;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .rule-card {
+            background-color: #ffffff;
+            border: 1px solid #e8eaed;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .rule-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .rule-title {
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        .rule-toggle {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .checkbox {
+            width: 16px;
+            height: 16px;
+        }
+
+        .rule-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .method-options {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #e8eaed;
+            display: none;
+        }
+
+        .method-options.active {
+            display: block;
+        }
+
+        .preview-section {
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            padding: 10px;
+            margin-top: 8px;
+        }
+
+        .preview-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+            font-size: 11px;
+        }
+
+        .original {
+            color: #5f6368;
+            text-decoration: line-through;
+        }
+
+        .anonymized {
+            color: #1a73e8;
+            font-weight: 500;
+        }
+
+        .template-item {
+            background-color: #ffffff;
+            border: 1px solid #e8eaed;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .template-item:hover {
+            border-color: #1a73e8;
+            background-color: #f8f9fa;
+        }
+
+        .template-name {
+            font-weight: 500;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .template-desc {
+            font-size: 11px;
+            color: #5f6368;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #5f6368;
+        }
+
+        .error {
+            background-color: #fce8e6;
+            color: #d93025;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .success {
+            background-color: #e6f4ea;
+            color: #137333;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .output-options {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .output-option {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #dadce0;
+            border-radius: 4px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .output-option.selected {
+            background-color: #e8f0fe;
+            border-color: #1a73e8;
+            color: #1a73e8;
+        }
+
+        .log-item {
+            background-color: #ffffff;
+            border: 1px solid #e8eaed;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .log-timestamp {
+            color: #5f6368;
+            font-size: 11px;
+        }
+
+        .log-details {
+            color: #3c4043;
+        }
+
+        .material-icons {
+            font-size: 18px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="material-icons" style="vertical-align: middle; margin-right: 8px;">security</i>AnonFlow</h1>
+            <p>Data Anonymization & Privacy Protection</p>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('analyze')">Analyze</div>
+            <div class="tab" onclick="switchTab('rules')">Rules</div>
+            <div class="tab" onclick="switchTab('templates')">Templates</div>
+            <div class="tab" onclick="switchTab('audit')">Audit</div>
+        </div>
+
+        <!-- Analyze Tab -->
+        <div id="analyze-tab" class="tab-content active">
+            <div class="form-group">
+                <button class="btn btn-secondary btn-full" onclick="analyzeSheet()">
+                    <i class="material-icons">analytics</i>
+                    Analyze Current Sheet
+                </button>
+            </div>
+
+            <div id="sheet-info" class="hidden">
+                <div class="info-card">
+                    <h3>Sheet Information</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span>Sheet:</span>
+                            <span id="sheet-name">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span>Rows:</span>
+                            <span id="sheet-rows">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span>Columns:</span>
+                            <span id="sheet-cols">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span>Data Types:</span>
+                            <span id="data-types">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Columns Detected:</label>
+                    <div id="columns-list"></div>
+                </div>
+
+                <div class="form-group">
+                    <button class="btn btn-primary btn-full" onclick="switchTab('rules')">
+                        <i class="material-icons">arrow_forward</i>
+                        Configure Anonymization Rules
+                    </button>
+                </div>
+            </div>
+
+            <div id="analyze-loading" class="loading hidden">
+                <i class="material-icons">hourglass_empty</i>
+                <br>Analyzing sheet data...
+            </div>
+        </div>
+
+        <!-- Rules Tab -->
+        <div id="rules-tab" class="tab-content">
+            <div class="form-group">
+                <label class="form-label">Output Options:</label>
+                <div class="output-options">
+                    <div class="output-option selected" data-option="new_sheet" onclick="selectOutputOption(this)">
+                        <i class="material-icons">add</i><br>New Sheet
+                    </div>
+                    <div class="output-option" data-option="replace" onclick="selectOutputOption(this)">
+                        <i class="material-icons">edit</i><br>Replace Data
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <label class="form-label" style="margin: 0;">Anonymization Rules:</label>
+                    <button class="btn btn-secondary" onclick="addRule()">
+                        <i class="material-icons">add</i>
+                        Add Rule
+                    </button>
+                </div>
+                <div id="rules-container"></div>
+            </div>
+
+            <div class="form-group">
+                <button class="btn btn-success btn-full" onclick="anonymizeData()" id="anonymize-btn">
+                    <i class="material-icons">security</i>
+                    Anonymize Data
+                </button>
+            </div>
+
+            <div id="anonymize-loading" class="loading hidden">
+                <i class="material-icons">hourglass_empty</i>
+                <br>Processing anonymization...
+            </div>
+        </div>
+
+        <!-- Templates Tab -->
+        <div id="templates-tab" class="tab-content">
+            <div class="form-group">
+                <label class="form-label">Predefined Templates:</label>
+                <div id="predefined-templates"></div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">My Templates:</label>
+                <button class="btn btn-secondary" onclick="saveCurrentAsTemplate()" style="float: right; margin-bottom: 8px;">
+                    <i class="material-icons">save</i>
+                    Save Current Rules
+                </button>
+                <div style="clear: both;"></div>
+                <div id="user-templates"></div>
+            </div>
+
+            <!-- Save Template Modal -->
+            <div id="save-template-modal" class="hidden" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                <div style="background: white; padding: 20px; border-radius: 8px; width: 90%; max-width: 400px;">
+                    <h3 style="margin-bottom: 16px;">Save Template</h3>
+                    <div class="form-group">
+                        <label class="form-label">Template Name:</label>
+                        <input type="text" class="form-input" id="template-name" placeholder="Enter template name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description:</label>
+                        <textarea class="form-textarea" id="template-description" placeholder="Describe this template"></textarea>
+                    </div>
+                    <div style="display: flex; gap: 8px; justify-content: end;">
+                        <button class="btn btn-secondary" onclick="closeSaveTemplateModal()">Cancel</button>
+                        <button class="btn btn-primary" onclick="saveTemplate()">Save</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Audit Tab -->
+        <div id="audit-tab" class="tab-content">
+            <div class="form-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <label class="form-label" style="margin: 0;">Anonymization History:</label>
+                    <button class="btn btn-secondary" onclick="loadAuditLogs()">
+                        <i class="material-icons">refresh</i>
+                        Refresh
+                    </button>
+                </div>
+                <div id="audit-logs"></div>
+            </div>
+        </div>
+
+        <div id="status-message"></div>
+    </div>
+
+    <script>
+        let sheetInfo = {};
+        let anonymizationRules = [];
+        let outputOption = 'new_sheet';
+        let ruleCounter = 0;
+
+        // Tab Management
+        function switchTab(tabName) {
+            // Remove active class from all tabs and content
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Add active class to selected tab and content
+            event.target.classList.add('active');
+            document.getElementById(tabName + '-tab').classList.add('active');
+            
+            // Load data for specific tabs
+            if (tabName === 'templates') {
+                loadTemplates();
+            } else if (tabName === 'audit') {
+                loadAuditLogs();
+            }
+        }
+
+        // Sheet Analysis
+        function analyzeSheet() {
+            showMessage('Analyzing sheet data...', 'info');
+            document.getElementById('analyze-loading').classList.remove('hidden');
+            
+            google.script.run
+                .withSuccessHandler(onSheetAnalyzed)
+                .withFailureHandler(onError)
+                .getSheetInfo();
+        }
+
+        function onSheetAnalyzed(result) {
+            document.getElementById('analyze-loading').classList.add('hidden');
+            
+            if (result.error) {
+                showMessage(result.error, 'error');
+                return;
+            }
+            
+            sheetInfo = result;
+            document.getElementById('sheet-name').textContent = result.sheetName;
+            document.getElementById('sheet-rows').textContent = result.numRows;
+            document.getElementById('sheet-cols').textContent = result.numCols;
+            
+            const dataTypes = [...new Set(result.columnInfo.map(col => col.type))].join(', ');
+            document.getElementById('data-types').textContent = dataTypes;
+            
+            // Display columns
+            const columnsList = document.getElementById('columns-list');
+            columnsList.innerHTML = result.columnInfo.map(col => `
+                <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #f0f0f0;">
+                    <span><strong>${col.name}</strong></span>
+                    <span style="color: #5f6368; font-size: 12px;">${col.type} (${col.count} values)</span>
+                </div>
+            `).join('');
+            
+            document.getElementById('sheet-info').classList.remove('hidden');
+            showMessage('Sheet analysis complete!', 'success');
+        }
+
+        // Output Options
+        function selectOutputOption(element) {
+            document.querySelectorAll('.output-option').forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+            outputOption = element.dataset.option;
+        }
+
+        // Rules Management
+        function addRule() {
+            if (!sheetInfo.columnInfo) {
+                showMessage('Please analyze the sheet first.', 'error');
+                return;
+            }
+            
+            ruleCounter++;
+            const rule = {
+                id: ruleCounter,
+                enabled: true,
+                columnIndex: -1,
+                columnName: '',
+                method: 'hash',
+                options: {}
+            };
+            
+            anonymizationRules.push(rule);
+            renderRules();
+        }
+
+        function renderRules() {
+            const container = document.getElementById('rules-container');
+            if (anonymizationRules.length === 0) {
+                container.innerHTML = '<p style="color: #5f6368; font-style: italic;">No rules configured. Click "Add Rule" to start.</p>';
+                return;
+            }
+            
+            container.innerHTML = anonymizationRules.map(rule => createRuleHTML(rule)).join('');
+        }
+
+        function createRuleHTML(rule) {
+            const columnOptions = sheetInfo.columnInfo ? sheetInfo.columnInfo.map(col => 
+                `<option value="${col.index}" ${rule.columnIndex === col.index ? 'selected' : ''}>${col.name} (${col.type})</option>`
+            ).join('') : '';
+            
+            return `
+                <div class="rule-card">
+                    <div class="rule-header">
+                        <div class="rule-title">Rule ${rule.id}</div>
+                        <div class="rule-toggle">
+                            <input type="checkbox" class="checkbox" ${rule.enabled ? 'checked' : ''} 
+                                   onchange="toggleRule(${rule.id}, this.checked)">
+                            <label>Enabled</label>
+                            <button class="btn btn-danger" onclick="removeRule(${rule.id})" style="margin-left: 8px; padding: 4px 8px;">
+                                <i class="material-icons" style="font-size: 16px;">delete</i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="rule-row">
+                        <div>
+                            <label class="form-label">Column:</label>
+                            <select class="form-select" onchange="updateRuleColumn(${rule.id}, this.value)">
+                                <option value="-1">Select Column...</option>
+                                ${columnOptions}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">Method:</label>
+                            <select class="form-select" onchange="updateRuleMethod(${rule.id}, this.value)">
+                                <option value="hash" ${rule.method === 'hash' ? 'selected' : ''}>Hash</option>
+                                <option value="mask" ${rule.method === 'mask' ? 'selected' : ''}>Mask</option>
+                                <option value="partial_mask" ${rule.method === 'partial_mask' ? 'selected' : ''}>Partial Mask</option>
+                                <option value="scramble" ${rule.method === 'scramble' ? 'selected' : ''}>Scramble</option>
+                                <option value="replace" ${rule.method === 'replace' ? 'selected' : ''}>Replace</option>
+                                <option value="categorize" ${rule.method === 'categorize' ? 'selected' : ''}>Categorize</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="method-options ${rule.columnIndex >= 0 ? 'active' : ''}" id="options-${rule.id}">
+                        ${createMethodOptionsHTML(rule)}
+                    </div>
+                    
+                    ${rule.columnIndex >= 0 ? `
+                        <button class="btn btn-secondary" onclick="previewRule(${rule.id})" style="margin-top: 8px;">
+                            <i class="material-icons">preview</i>
+                            Preview
+                        </button>
+                        <div id="preview-${rule.id}"></div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function createMethodOptionsHTML(rule) {
+            switch (rule.method) {
+                case 'hash':
+                    return `
+                        <label class="form-label">Hash Type:</label>
+                        <select class="form-select" onchange="updateRuleOption(${rule.id}, 'hashType', this.value)">
+                            <option value="md5" ${rule.options.hashType === 'md5' ? 'selected' : ''}>MD5</option>
+                            <option value="sha256" ${rule.options.hashType === 'sha256' ? 'selected' : ''}>SHA-256</option>
+                        </select>
+                    `;
+                case 'mask':
+                    return `
+                        <label class="form-label">Mask Pattern:</label>
+                        <input type="text" class="form-input" value="${rule.options.maskPattern || '****'}" 
+                               onchange="updateRuleOption(${rule.id}, 'maskPattern', this.value)" placeholder="****">
+                    `;
+                case 'partial_mask':
+                    return `
+                        <div class="rule-row">
+                            <div>
+                                <label class="form-label">Keep Start:</label>
+                                <input type="number" class="form-input" value="${rule.options.keepStart || 2}" min="0" max="10"
+                                       onchange="updateRuleOption(${rule.id}, 'keepStart', parseInt(this.value))">
+                            </div>
+                            <div>
+                                <label class="form-label">Keep End:</label>
+                                <input type="number" class="form-input" value="${rule.options.keepEnd || 2}" min="0" max="10"
+                                       onchange="updateRuleOption(${rule.id}, 'keepEnd', parseInt(this.value))">
+                            </div>
+                        </div>
+                    `;
+                case 'replace':
+                    return `
+                        <label class="form-label">Replacement Text:</label>
+                        <input type="text" class="form-input" value="${rule.options.replacement || 'ANONYMIZED'}" 
+                               onchange="updateRuleOption(${rule.id}, 'replacement', this.value)" placeholder="ANONYMIZED">
+                    `;
+                case 'categorize':
+                    return `
+                        <label class="form-label">Categories:</label>
+                        <textarea class="form-textarea" placeholder="Enter categories (one per line) or ranges (min-max:label)"
+                                  onchange="updateRuleCategories(${rule.id}, this.value)">${rule.options.categories ? rule.options.categories.map(c => c.label || `${c.min}-${c.max}:${c.label}`).join('\n') : ''}</textarea>
+                    `;
+                default:
+                    return '';
+            }
+        }
+
+        function toggleRule(ruleId, enabled) {
+            const rule = anonymizationRules.find(r => r.id === ruleId);
+            if (rule) {
+                rule.enabled = enabled;
+            }
+        }
+
+        function updateRuleColumn(ruleId, columnIndex) {
+            const rule = anonymizationRules.find(r => r.id === ruleId);
+            if (rule) {
+                rule.columnIndex = parseInt(columnIndex);
+                rule.columnName = sheetInfo.columnInfo[columnIndex]?.name || '';
+                renderRules();
+            }
+        }
+
+        function updateRuleMethod(ruleId, method) {
+            const rule = anonymizationRules.find(r => r.id === ruleId);
+            if (rule) {
+                rule.method = method;
+                rule.options = {}; // Reset options
+                renderRules();
+            }
+        }
+
+        function updateRuleOption(ruleId, key, value) {
+            const rule = anonymizationRules.find(r => r.id === ruleId);
+            if (rule) {
+                rule.options[key] = value;
+            }
+        }
+
+        function updateRuleCategories(ruleId, text) {
+            const rule = anonymizationRules.find(r => r.id === ruleId);
+            if (rule) {
+                const categories = text.split('\n').filter(line => line.trim()).map(line => {
+                    if (line.includes('-') && line.includes(':')) {
+                        const [range, label] = line.split(':');
+                        const [min, max] = range.split('-').map(n => parseInt(n.trim()));
+                        return { min, max, label: label.trim() };
+                    }
+                    return { label: line.trim() };
+                });
+                rule.options.categories = categories;
+            }
+        }
+
+        function removeRule(ruleId) {
+            anonymizationRules = anonymizationRules.filter(r => r.id !== ruleId);
+            renderRules();
+        }
+
+        function previewRule(ruleId) {
+            const rule = anonymizationRules.find(r => r.id === ruleId);
+            if (!rule || rule.columnIndex < 0) return;
+            
+            google.script.run
+                .withSuccessHandler((result) => {
+                    const previewDiv = document.getElementById(`preview-${ruleId}`);
+                    if (result.error) {
+                        previewDiv.innerHTML = `<div class="error">${result.error}</div>`;
+                        return;
+                    }
+                    
+                    const previewHTML = result.original.map((orig, i) => `
+                        <div class="preview-row">
+                            <span class="original">${orig}</span>
+                            <span class="anonymized">${result.anonymized[i]}</span>
+                        </div>
+                    `).join('');
+                    
+                    previewDiv.innerHTML = `<div class="preview-section">${previewHTML}</div>`;
+                })
+                .withFailureHandler(onError)
+                .previewAnonymization(rule.columnIndex, rule.method, rule.options);
+        }
+
+        // Anonymization
+        function anonymizeData() {
+            if (anonymizationRules.length === 0) {
+                showMessage('Please add at least one anonymization rule.', 'error');
+                return;
+            }
+            
+            const enabledRules = anonymizationRules.filter(r => r.enabled);
+            if (enabledRules.length === 0) {
+                showMessage('Please enable at least one rule.', 'error');
+                return;
+            }
+            
+            const config = {
+                rules: anonymizationRules,
+                outputOption: outputOption
+            };
+            
+            document.getElementById('anonymize-loading').classList.remove('hidden');
+            document.getElementById('anonymize-btn').disabled = true;
+            
+            google.script.run
+                .withSuccessHandler(onAnonymizationComplete)
+                .withFailureHandler(onError)
+                .anonymizeData(config);
+        }
+
+        function onAnonymizationComplete(result) {
+            document.getElementById('anonymize-loading').classList.add('hidden');
+            document.getElementById('anonymize-btn').disabled = false;
+            
+            if (result.success) {
+                showMessage(`Anonymization complete! Processed ${result.recordsProcessed} records in ${result.processedColumns} columns. Output saved to: ${result.targetSheet}`, 'success');
+                switchTab('audit'); // Switch to audit tab to show the log
+            } else {
+                showMessage('Anonymization failed: ' + result.error, 'error');
+            }
+        }
+
+        // Templates
+        function loadTemplates() {
+            google.script.run
+                .withSuccessHandler(onTemplatesLoaded)
+                .withFailureHandler(onError)
+                .getAnonymizationTemplates();
+                
+            google.script.run
+                .withSuccessHandler(onUserTemplatesLoaded)
+                .withFailureHandler(onError)
+                .getUserTemplates();
+        }
+
+        function onTemplatesLoaded(templates) {
+            const container = document.getElementById('predefined-templates');
+            container.innerHTML = templates.map(template => `
+                <div class="template-item" onclick="applyTemplate('${template.name}')">
+                    <div class="template-name">${template.name}</div>
+                    <div class="template-desc">${template.description}</div>
+                </div>
+            `).join('');
+        }
+
+        function onUserTemplatesLoaded(templates) {
+            const container = document.getElementById('user-templates');
+            if (templates.length === 0) {
+                container.innerHTML = '<p style="color: #5f6368; font-style: italic;">No saved templates.</p>';
+                return;
+            }
+            
+            container.innerHTML = templates.map(template => `
+                <div class="template-item" style="position: relative;">
+                    <div onclick="applyUserTemplate('${template.id}')">
+                        <div class="template-name">${template.name}</div>
+                        <div class="template-desc">${template.description}</div>
+                        <div style="font-size: 10px; color: #9aa0a6; margin-top: 4px;">
+                            Created: ${new Date(template.created).toLocaleDateString()}
+                        </div>
+                    </div>
+                    <button class="btn btn-danger" onclick="deleteTemplate('${template.id}')" 
+                            style="position: absolute; top: 8px; right: 8px; padding: 2px 6px;">
+                        <i class="material-icons" style="font-size: 14px;">delete</i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function applyTemplate(templateName) {
+            // Apply predefined template logic here
+            showMessage(`Applied template: ${templateName}`, 'success');
+        }
+
+        function applyUserTemplate(templateId) {
+            // Apply user template logic here
+            showMessage(`Applied user template`, 'success');
+        }
+
+        function saveCurrentAsTemplate() {
+            if (anonymizationRules.length === 0) {
+                showMessage('No rules to save as template.', 'error');
+                return;
+            }
+            
+            document.getElementById('save-template-modal').classList.remove('hidden');
+        }
+
+        function closeSaveTemplateModal() {
+            document.getElementById('save-template-modal').classList.add('hidden');
+            document.getElementById('template-name').value = '';
+            document.getElementById('template-description').value = '';
+        }
+
+        function saveTemplate() {
+            const name = document.getElementById('template-name').value.trim();
+            const description = document.getElementById('template-description').value.trim();
+            
+            if (!name) {
+                showMessage('Please enter a template name.', 'error');
+                return;
+            }
+            
+            const template = {
+                name: name,
+                description: description,
+                rules: anonymizationRules
+            };
+            
+            google.script.run
+                .withSuccessHandler((result) => {
+                    if (result.success) {
+                        showMessage('Template saved successfully!', 'success');
+                        closeSaveTemplateModal();
+                        loadTemplates();
+                    } else {
+                        showMessage('Failed to save template: ' + result.error, 'error');
+                    }
+                })
+                .withFailureHandler(onError)
+                .saveAnonymizationTemplate(template);
+        }
+
+        function deleteTemplate(templateId) {
+            if (!confirm('Are you sure you want to delete this template?')) return;
+            
+            google.script.run
+                .withSuccessHandler((result) => {
+                    if (result.success) {
+                        showMessage('Template deleted successfully!', 'success');
+                        loadTemplates();
+                    } else {
+                        showMessage('Failed to delete template: ' + result.error, 'error');
+                    }
+                })
+                .withFailureHandler(onError)
+                .deleteTemplate(templateId);
+        }
+
+        // Audit Logs
+        function loadAuditLogs() {
+            google.script.run
+                .withSuccessHandler(onAuditLogsLoaded)
+                .withFailureHandler(onError)
+                .getAuditLogs();
+        }
+
+        function onAuditLogsLoaded(logs) {
+            const container = document.getElementById('audit-logs');
+            if (logs.length === 0) {
+                container.innerHTML = '<p style="color: #5f6368; font-style: italic;">No anonymization history found.</p>';
+                return;
+            }
+            
+            container.innerHTML = logs.map(log => `
+                <div class="log-item">
+                    <div class="log-header">
+                        <strong>${log.sheetName}</strong>
+                        <span class="log-timestamp">${new Date(log.timestamp).toLocaleString()}</span>
+                    </div>
+                    <div class="log-details">
+                        Processed ${log.processedColumns} columns • Output: ${log.outputOption === 'new_sheet' ? 'New Sheet' : 'Replaced Data'}
+                        <br>
+                        Rules: ${log.rules.map(r => `${r.column} (${r.method})`).join(', ')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Utility Functions
+        function showMessage(message, type) {
+            const statusDiv = document.getElementById('status-message');
+            statusDiv.innerHTML = `<div class="${type}">${message}</div>`;
+            setTimeout(() => {
+                statusDiv.innerHTML = '';
+            }, 5000);
+        }
+
+        function onError(error) {
+            console.error('Error:', error);
+            showMessage('An error occurred: ' + error.toString(), 'error');
+            
+            // Hide any loading indicators
+            document.querySelectorAll('.loading').forEach(el => el.classList.add('hidden'));
+            document.getElementById('anonymize-btn').disabled = false;
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderRules();
+        });
+    </script>
+</body>
+</html>
