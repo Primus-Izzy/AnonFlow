@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Google Sans', Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #202124;
+      background: #ffffff;
+      padding: 16px;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 500;
+      color: #1a73e8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h1 svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+    }
+
+    .intro {
+      color: #5f6368;
+      margin: 4px 0 14px;
+    }
+
+    .section {
+      border: 1px solid #e8eaed;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      font-size: 14px;
+      font-weight: 500;
+      color: #3c4043;
+      margin-bottom: 6px;
+    }
+
+    ol, ul {
+      padding-left: 20px;
+    }
+
+    li + li {
+      margin-top: 3px;
+    }
+
+    p + p {
+      margin-top: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 6px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    th {
+      background: #f8f9fa;
+      font-weight: 500;
+    }
+
+    .warning {
+      background: #fef7e0;
+      color: #8a5a00;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      background: #1a73e8;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: #1557b0;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #5f6368;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>AnonFlow</h1>
+  <p class="intro">Anonymize or pseudonymize personal data in Google Sheets before you share or analyze it.</p>
+
+  <div class="section">
+    <h2>How to use</h2>
+    <ol>
+      <li>Open the sheet with your data. The first row must contain the column headers.</li>
+      <li>Choose <strong>Extensions &gt; AnonFlow &gt; Open Anonymization Panel</strong>. The sheet is analyzed and each column's type is detected.</li>
+      <li>On the <strong>Rules</strong> tab add one rule per column you want to protect (or click <strong>Add Suggested Rules</strong>, or apply a template), choose the method and click <strong>Preview</strong>.</li>
+      <li>Choose the output: <strong>New sheet</strong> (the original stays untouched) or <strong>Replace data</strong> (overwrites the original values of the rule columns; AnonFlow first shows exactly which columns and rows and asks you to confirm).</li>
+      <li>Click <strong>Anonymize Data</strong>. Columns without a rule are copied unchanged; formulas are copied as their values.</li>
+    </ol>
+  </div>
+
+  <div class="section">
+    <h2>Methods: what can be undone?</h2>
+    <table>
+      <tr><th>Method</th><th>Result</th><th>Same input, same output?</th><th>Can it be reversed?</th></tr>
+      <tr>
+        <td>Hash (default: secret salt of this spreadsheet)</td>
+        <td>A 64-character SHA-256 code of the salt and the value</td>
+        <td>Yes, within this spreadsheet</td>
+        <td>No. The code cannot be turned back into the value, and without the secret salt nobody can test guesses. People who use AnonFlow in this spreadsheet can hash a guessed value and compare, so this is pseudonymization, not anonymization.</td>
+      </tr>
+      <tr>
+        <td>Hash with your own salt</td>
+        <td>Same as above</td>
+        <td>Yes, in every spreadsheet that uses the same salt</td>
+        <td>Not from the code alone, but anyone who knows the salt can test guesses. Keep it secret.</td>
+      </tr>
+      <tr>
+        <td>Mask</td>
+        <td><code>a****@example.com</code>, <code>Jo****on</code></td>
+        <td>Different values can look the same</td>
+        <td>The hidden characters are not stored, so they cannot be recovered. The visible characters (first letters, email domain) remain readable.</td>
+      </tr>
+      <tr>
+        <td>Partial mask</td>
+        <td><code>************1234</code></td>
+        <td>-</td>
+        <td>The masked middle cannot be recovered; the kept characters stay visible.</td>
+      </tr>
+      <tr>
+        <td>Scramble</td>
+        <td>The same values, moved to random rows</td>
+        <td>-</td>
+        <td>The original order is not stored, so AnonFlow cannot restore it. The real values remain in the column, so scrambling alone does not hide them.</td>
+      </tr>
+      <tr>
+        <td>Replace</td>
+        <td><code>ANONYMIZED</code>, or <code>Participant 1</code>, <code>Participant 2</code>, ...</td>
+        <td>Numbered: yes within one run (a new run numbers differently)</td>
+        <td>No. No mapping is kept.</td>
+      </tr>
+      <tr>
+        <td>Categorize</td>
+        <td><code>26-35</code>, <code>Management</code>, <code>Group B</code>, <code>Other</code></td>
+        <td>Yes</td>
+        <td>Only the category remains; the exact value cannot be recovered.</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="warning">
+    <strong>Before you share:</strong> with <em>New sheet</em> the original data is still in this spreadsheet, and with
+    <em>Replace data</em> it can still be restored from File &gt; Version history by editors. Anyone you share the spreadsheet with can
+    see every tab. To share only the anonymized data, right-click the anonymized tab and choose <strong>Copy to &gt; New
+    spreadsheet</strong>, then share that file.
+  </div>
+
+  <div class="section">
+    <h2>Categories</h2>
+    <p>Write one category per line: <code>18-25: Young adult</code> for number ranges (both ends included; the first range that contains
+      a number wins), <code>Management: CEO, CTO, Director</code> for text values (upper/lower case ignored), and a label on its own,
+      such as <code>Group A</code>, to spread the remaining text values over those labels: the same value always gets the same label,
+      but which label is arbitrary. Values that fit no category get the "anything else" label.</p>
+  </div>
+
+  <div class="section">
+    <h2>Templates and history</h2>
+    <p>Templates fill in rules for matching columns (for example every column whose header contains "name" or "email").
+      Your own templates are saved in your Google account and available in all your spreadsheets.</p>
+    <p>The <strong>Audit</strong> tab lists past runs: when, which sheet, which columns and methods. It never stores data
+      values. The secret salt is created the first time AnonFlow hashes values (or shares text out over plain category labels) in a
+      spreadsheet, and is stored in that spreadsheet's add-on settings. To get the same codes in another spreadsheet, use your own salt.</p>
+  </div>
+
+  <div class="section">
+    <h2>Privacy</h2>
+    <p>AnonFlow processes your sheet inside your Google account. It does not send data to any other service and loads nothing from the internet.</p>
+  </div>
+
+  <div class="actions">
+    <span>AnonFlow 1.1.0 · by Isreal Oyarinde · MIT License</span>
+    <button class="btn" onclick="closeHelp()">Close</button>
+  </div>
+
+  <script>
+    function closeHelp() {
+      google.script.host.close();
+    }
+  </script>
+</body>
+</html>

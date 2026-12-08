@@ -1,0 +1,73 @@
+{
+  "name": "AnonFlow",
+  "tagline": "Hash, mask, scramble or group personal data in Sheets before you share it",
+  "shortDescription": "Anonymize or pseudonymize personal data column by column: salted hashes, masks, shuffling, numbered labels and categories, with previews, templates and a history.",
+  "description": "AnonFlow helps you protect personal data in Google Sheets before you share or analyze it. It analyzes the columns of a sheet, detects emails, phone numbers, numbers, dates and text, and suggests a method for columns that look personal.\n\nFor each column you choose a method: a hash code (SHA-256 with a secret salt of the spreadsheet, so the same value always gets the same code but nobody can look codes up; or your own salt to get the same codes in other spreadsheets), a mask such as a****@example.com, a partial mask that keeps for example the last 4 digits, a shuffle of the values between rows, a fixed or numbered replacement such as Participant 1, or categories such as age ranges. Every rule has a preview that uses exactly the same code as the real run.\n\nBy default the result goes to a new sheet: the original stays untouched and the other columns are copied exactly. You can also replace the original values: AnonFlow then first lists exactly which columns and rows will be overwritten, and only runs after you confirm, refusing if the sheet or the rules changed in the meantime. Rules are checked against the current column headers, so a column that was moved is never anonymized by mistake.\n\nPredefined templates for personal, financial and research data fill in rules for matching columns, and you can save your own templates for reuse in all your spreadsheets. The built-in help explains what each method can and cannot undo, and a history lists past runs without storing any data.\n\nAnonFlow processes your data inside your Google account, sends nothing to other services and loads nothing from the internet.",
+  "category": "Utilities",
+  "features": [
+    "Column analysis with detection of emails, phone numbers, numbers, dates and text",
+    "Suggested rules for columns that look personal",
+    "Salted SHA-256 hashing: a secret salt per spreadsheet, or your own salt for the same codes in other files",
+    "Masking and partial masking (for example keep only the last 4 digits)",
+    "Scramble values between rows",
+    "Fixed or numbered replacement (Participant 1, Participant 2, ...)",
+    "Categorize numbers into ranges, and text into groups or stable labels",
+    "Live preview that matches the real result",
+    "Output to a new sheet, or replace the original values after confirming exactly which columns and rows change",
+    "Rules checked against the current column headers before anything is written",
+    "Predefined and personal templates",
+    "History of runs without any data values",
+    "Help that explains what each method can and cannot undo"
+  ],
+  "howToUse": [
+    "Open the sheet with your data (first row = column headers) and choose Extensions > AnonFlow > Open Anonymization Panel. The sheet is analyzed straight away.",
+    "Review the detected columns and click Add Suggested Rules, add rules yourself, or apply a template.",
+    "For each rule choose the column, the method and its options, and click Preview.",
+    "Choose New sheet (recommended) and click Anonymize Data. With Replace data, check the list of columns and rows that will be overwritten and click Yes, Replace Values.",
+    "Share only the anonymized data: right-click the anonymized tab and choose Copy to > New spreadsheet."
+  ],
+  "scopes": [
+    {
+      "scope": "https://www.googleapis.com/auth/spreadsheets.currentonly",
+      "why": "Reads the sheet the user anonymizes and writes the anonymized sheet or values, in the current spreadsheet only."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/script.container.ui",
+      "why": "Shows the AnonFlow sidebar and the Help dialog inside Google Sheets."
+    }
+  ],
+  "dataUse": [
+    "AnonFlow reads the cells of the sheet the user chooses to analyze and anonymize, in the current spreadsheet only.",
+    "Anonymized data is written to a new sheet in the same spreadsheet, or replaces the original values of the chosen columns after the user confirms exactly which columns and rows change.",
+    "AnonFlow stores no cell values. It stores a history of runs (time, sheet names, column names, methods) and a random hashing salt in the spreadsheet's add-on document properties, and the user's saved templates (rules, column names and a custom salt if the user entered one) in the user's add-on properties.",
+    "No data leaves Google: AnonFlow does not call external services and loads no external scripts, fonts or stylesheets."
+  ],
+  "externalServices": [],
+  "keywords": [
+    "anonymization",
+    "anonymize data",
+    "pseudonymization",
+    "data masking",
+    "hash",
+    "GDPR",
+    "privacy",
+    "PII",
+    "redact",
+    "data protection"
+  ],
+  "screenshot": {
+    "open": "showSidebar",
+    "sheet": "Customers (example) (anonymized)",
+    "setup": [
+      {
+        "eval": "(function () { var ss = SpreadsheetApp.getActive(); ss.rename('Customer list (example)'); var sheet = ss.insertSheet('Customers (example)'); ss.deleteSheet(ss.getSheetByName('Sheet1')); sheet.getRange(1, 1, 9, 5).setValues([['Name', 'Email', 'Phone', 'Age', 'Plan'], ['Alice Example', 'alice@example.com', '+1 555-0101', 34, 'Pro'], ['Bruno Sample', 'bruno@example.com', '+1 555-0102', 27, 'Free'], ['Chloe Demo', 'chloe@example.com', '+1 555-0103', 45, 'Team'], ['Daniel Test', 'daniel@example.com', '+1 555-0104', 52, 'Pro'], ['Emma Example', 'emma@example.com', '+1 555-0105', 23, 'Free'], ['Felix Sample', 'felix@example.com', '+1 555-0106', 38, 'Team'], ['Grace Demo', 'grace@example.com', '+1 555-0107', 61, 'Pro'], ['Hiro Test', 'hiro@example.com', '+1 555-0108', 29, 'Free']]); var result = anonymizeData({ sheetId: sheet.getSheetId(), sheetName: sheet.getName(), outputOption: 'new_sheet', rules: [{ enabled: true, columnIndex: 0, columnName: 'Name', method: 'hash', options: {} }, { enabled: true, columnIndex: 1, columnName: 'Email', method: 'mask', options: {} }, { enabled: true, columnIndex: 2, columnName: 'Phone', method: 'partial_mask', options: { keepStart: 0, keepEnd: 4 } }, { enabled: true, columnIndex: 3, columnName: 'Age', method: 'categorize', options: { categoriesText: '18-29: 18-29\\n30-44: 30-44\\n45-120: 45+' } }] }); if (!result.success) throw new Error(result.error); ss.setActiveSheet(sheet); })()"
+      }
+    ],
+    "clicks": [
+      "#suggest-btn",
+      "#preview-btn-2",
+      "#preview-btn-3"
+    ],
+    "scrollTo": "#rule-2"
+  }
+}

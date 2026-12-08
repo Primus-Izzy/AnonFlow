@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs><linearGradient id="gAnonFlow" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="hsl(275 68% 50%)"/><stop offset="1" stop-color="hsl(303 72% 38%)"/>
+  </linearGradient></defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#gAnonFlow)"/>
+  <g transform="translate(28 28) scale(3)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></g>
+</svg>

@@ -5,8 +5,6 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>AnonFlow - Data Anonymization</title>
-    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -15,7 +13,7 @@
         }
 
         body {
-            font-family: 'Google Sans', sans-serif;
+            font-family: 'Google Sans', Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
             font-size: 14px;
             line-height: 1.5;
             color: #202124;
@@ -29,8 +27,8 @@
 
         .header {
             text-align: center;
-            margin-bottom: 24px;
-            padding-bottom: 16px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
             border-bottom: 1px solid #e8eaed;
         }
 
@@ -39,6 +37,10 @@
             font-weight: 500;
             color: #1a73e8;
             margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
 
         .header p {
@@ -46,21 +48,32 @@
             color: #5f6368;
         }
 
+        .brand-icon {
+            width: 22px;
+            height: 22px;
+            fill: currentColor;
+            flex: none;
+        }
+
         .tabs {
             display: flex;
             border-bottom: 1px solid #e8eaed;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
 
         .tab {
             flex: 1;
-            padding: 12px 8px;
+            padding: 10px 4px;
             text-align: center;
             cursor: pointer;
+            border: none;
             border-bottom: 2px solid transparent;
+            background: none;
             transition: all 0.2s;
             font-weight: 500;
             font-size: 12px;
+            font-family: inherit;
+            color: inherit;
         }
 
         .tab:hover {
@@ -98,13 +111,26 @@
             margin-top: 4px;
         }
 
+        .hint {
+            font-size: 11px;
+            color: #5f6368;
+            margin-top: 4px;
+        }
+
         .form-input, .form-select, .form-textarea {
             width: 100%;
-            padding: 8px 12px;
+            padding: 7px 10px;
             border: 1px solid #dadce0;
             border-radius: 4px;
             font-size: 13px;
+            font-family: inherit;
             transition: border-color 0.2s;
+            background: #fff;
+        }
+
+        .form-textarea {
+            min-height: 80px;
+            resize: vertical;
         }
 
         .form-input:focus, .form-select:focus, .form-textarea:focus {
@@ -114,16 +140,22 @@
         }
 
         .btn {
-            padding: 8px 16px;
+            padding: 8px 14px;
             border: none;
             border-radius: 4px;
             font-size: 13px;
             font-weight: 500;
+            font-family: inherit;
             cursor: pointer;
             transition: all 0.2s;
             display: inline-flex;
             align-items: center;
             gap: 6px;
+        }
+
+        .btn-small {
+            padding: 4px 10px;
+            font-size: 12px;
         }
 
         .btn-primary {
@@ -191,13 +223,31 @@
         .info-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 8px;
+            gap: 6px 12px;
             font-size: 12px;
         }
 
         .info-item {
             display: flex;
             justify-content: space-between;
+            gap: 6px;
+            word-break: break-word;
+        }
+
+        .column-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 5px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 12px;
+            word-break: break-word;
+        }
+
+        .column-meta {
+            color: #5f6368;
+            text-align: right;
+            white-space: nowrap;
         }
 
         .rule-card {
@@ -208,11 +258,15 @@
             margin-bottom: 12px;
         }
 
+        .rule-card.disabled {
+            opacity: 0.6;
+        }
+
         .rule-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
         .rule-title {
@@ -224,11 +278,15 @@
             display: flex;
             align-items: center;
             gap: 6px;
+            font-size: 12px;
         }
 
-        .checkbox {
-            width: 16px;
-            height: 16px;
+        .checkbox-line {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            font-size: 12px;
+            margin-top: 8px;
         }
 
         .rule-row {
@@ -238,29 +296,40 @@
             margin-bottom: 8px;
         }
 
+        .rule-row > div {
+            min-width: 0;
+        }
+
         .method-options {
             margin-top: 8px;
             padding-top: 8px;
             border-top: 1px solid #e8eaed;
-            display: none;
         }
 
-        .method-options.active {
-            display: block;
+        .method-options .form-label {
+            margin-top: 6px;
         }
 
         .preview-section {
             background-color: #f8f9fa;
             border-radius: 6px;
-            padding: 10px;
+            padding: 8px 10px;
             margin-top: 8px;
         }
 
+        /* Each value on its own line with its result below: two columns are too narrow at 300 px. */
         .preview-row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 4px;
+            margin-bottom: 6px;
             font-size: 11px;
+            word-break: break-all;
+        }
+
+        .preview-row span {
+            display: block;
+        }
+
+        .preview-row .anonymized::before {
+            content: '\2192\00a0';
         }
 
         .original {
@@ -279,8 +348,8 @@
             border-radius: 6px;
             padding: 10px;
             margin-bottom: 8px;
-            cursor: pointer;
             transition: all 0.2s;
+            word-break: break-word;
         }
 
         .template-item:hover {
@@ -299,34 +368,93 @@
             color: #5f6368;
         }
 
+        .template-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
         .loading {
             text-align: center;
-            padding: 20px;
+            padding: 16px;
             color: #5f6368;
+            font-size: 13px;
+        }
+
+        .empty {
+            color: #5f6368;
+            font-style: italic;
+            font-size: 12px;
+        }
+
+        .message {
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            word-break: break-word;
+        }
+
+        .message-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            line-height: 1;
+            color: inherit;
         }
 
         .error {
             background-color: #fce8e6;
             color: #d93025;
-            padding: 8px 12px;
-            border-radius: 4px;
-            font-size: 12px;
-            margin-bottom: 12px;
         }
 
         .success {
             background-color: #e6f4ea;
             color: #137333;
-            padding: 8px 12px;
-            border-radius: 4px;
+        }
+
+        .info {
+            background-color: #e8f0fe;
+            color: #1967d2;
+        }
+
+        .confirm-box {
+            border: 1px solid #f4b400;
+            background-color: #fef7e0;
+            color: #3c4043;
+            border-radius: 6px;
+            padding: 10px 12px;
+            margin-bottom: 16px;
             font-size: 12px;
-            margin-bottom: 12px;
+            word-break: break-word;
+        }
+
+        .confirm-title {
+            font-weight: 500;
+            font-size: 13px;
+            color: #8a5a00;
+            margin-bottom: 6px;
+        }
+
+        .confirm-box ul {
+            margin: 6px 0 0 18px;
+        }
+
+        .confirm-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
         }
 
         .output-options {
             display: flex;
             gap: 8px;
-            margin-bottom: 16px;
         }
 
         .output-option {
@@ -337,6 +465,9 @@
             text-align: center;
             cursor: pointer;
             font-size: 12px;
+            background: #fff;
+            font-family: inherit;
+            color: inherit;
             transition: all 0.2s;
         }
 
@@ -353,26 +484,57 @@
             padding: 10px;
             margin-bottom: 8px;
             font-size: 12px;
+            word-break: break-word;
         }
 
         .log-header {
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: flex-start;
+            gap: 6px;
             margin-bottom: 6px;
         }
 
         .log-timestamp {
             color: #5f6368;
             font-size: 11px;
+            white-space: nowrap;
         }
 
         .log-details {
             color: #3c4043;
         }
 
-        .material-icons {
-            font-size: 18px;
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-box {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            width: 92%;
+            max-width: 400px;
+        }
+
+        .footer-links {
+            text-align: center;
+            font-size: 12px;
+            margin-top: 16px;
+        }
+
+        .footer-links a {
+            color: #1a73e8;
+            text-decoration: none;
         }
 
         .hidden {
@@ -383,138 +545,122 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1><i class="material-icons" style="vertical-align: middle; margin-right: 8px;">security</i>AnonFlow</h1>
-            <p>Data Anonymization & Privacy Protection</p>
+            <h1><svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>AnonFlow</h1>
+            <p>Data Anonymization &amp; Privacy Protection</p>
         </div>
 
+        <div id="status-message" aria-live="polite"></div>
+
         <div class="tabs">
-            <div class="tab active" onclick="switchTab('analyze')">Analyze</div>
-            <div class="tab" onclick="switchTab('rules')">Rules</div>
-            <div class="tab" onclick="switchTab('templates')">Templates</div>
-            <div class="tab" onclick="switchTab('audit')">Audit</div>
+            <button class="tab active" data-tab="analyze" onclick="switchTab('analyze')">Analyze</button>
+            <button class="tab" data-tab="rules" onclick="switchTab('rules')">Rules</button>
+            <button class="tab" data-tab="templates" onclick="switchTab('templates')">Templates</button>
+            <button class="tab" data-tab="audit" onclick="switchTab('audit')">Audit</button>
         </div>
 
         <!-- Analyze Tab -->
         <div id="analyze-tab" class="tab-content active">
             <div class="form-group">
-                <button class="btn btn-secondary btn-full" onclick="analyzeSheet()">
-                    <i class="material-icons">analytics</i>
-                    Analyze Current Sheet
-                </button>
+                <button class="btn btn-secondary btn-full" id="analyze-btn" onclick="analyzeSheet()">Analyze Current Sheet</button>
+                <div class="hint">AnonFlow works on the sheet you analyze. Its first row must contain the column headers.</div>
             </div>
+
+            <div id="analyze-loading" class="loading hidden">Analyzing sheet data...</div>
 
             <div id="sheet-info" class="hidden">
                 <div class="info-card">
                     <h3>Sheet Information</h3>
                     <div class="info-grid">
-                        <div class="info-item">
-                            <span>Sheet:</span>
-                            <span id="sheet-name">-</span>
-                        </div>
-                        <div class="info-item">
-                            <span>Rows:</span>
-                            <span id="sheet-rows">-</span>
-                        </div>
-                        <div class="info-item">
-                            <span>Columns:</span>
-                            <span id="sheet-cols">-</span>
-                        </div>
-                        <div class="info-item">
-                            <span>Data Types:</span>
-                            <span id="data-types">-</span>
-                        </div>
+                        <div class="info-item"><span>Sheet:</span><strong id="sheet-name">-</strong></div>
+                        <div class="info-item"><span>Data rows:</span><strong id="sheet-rows">-</strong></div>
+                        <div class="info-item"><span>Columns:</span><strong id="sheet-cols">-</strong></div>
+                        <div class="info-item"><span>Types:</span><strong id="data-types">-</strong></div>
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Columns Detected:</label>
+                    <div class="form-label">Columns Detected:</div>
                     <div id="columns-list"></div>
                 </div>
 
                 <div class="form-group">
-                    <button class="btn btn-primary btn-full" onclick="switchTab('rules')">
-                        <i class="material-icons">arrow_forward</i>
-                        Configure Anonymization Rules
-                    </button>
+                    <button class="btn btn-primary btn-full" id="suggest-btn" onclick="addSuggestedRules()">Add Suggested Rules</button>
+                    <div class="hint">Adds rules for emails, phone numbers and columns that look like names or IDs. Always check every column yourself.</div>
                 </div>
-            </div>
 
-            <div id="analyze-loading" class="loading hidden">
-                <i class="material-icons">hourglass_empty</i>
-                <br>Analyzing sheet data...
+                <div class="form-group">
+                    <button class="btn btn-secondary btn-full" onclick="switchTab('rules')">Configure Anonymization Rules</button>
+                </div>
             </div>
         </div>
 
         <!-- Rules Tab -->
         <div id="rules-tab" class="tab-content">
             <div class="form-group">
-                <label class="form-label">Output Options:</label>
+                <div class="form-label">Output:</div>
                 <div class="output-options">
-                    <div class="output-option selected" data-option="new_sheet" onclick="selectOutputOption(this)">
-                        <i class="material-icons">add</i><br>New Sheet
-                    </div>
-                    <div class="output-option" data-option="replace" onclick="selectOutputOption(this)">
-                        <i class="material-icons">edit</i><br>Replace Data
-                    </div>
+                    <button class="output-option selected" data-option="new_sheet" onclick="selectOutputOption('new_sheet')">New sheet<br><span class="hint">original kept</span></button>
+                    <button class="output-option" data-option="replace" onclick="selectOutputOption('replace')">Replace data<br><span class="hint">overwrites original</span></button>
                 </div>
             </div>
 
             <div class="form-group">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                    <label class="form-label" style="margin: 0;">Anonymization Rules:</label>
-                    <button class="btn btn-secondary" onclick="addRule()">
-                        <i class="material-icons">add</i>
-                        Add Rule
-                    </button>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <div class="form-label" style="margin: 0;">Anonymization Rules:</div>
+                    <button class="btn btn-secondary btn-small" id="add-rule-btn" onclick="addRule()">+ Add Rule</button>
                 </div>
                 <div id="rules-container"></div>
             </div>
 
             <div class="form-group">
-                <button class="btn btn-success btn-full" onclick="anonymizeData()" id="anonymize-btn">
-                    <i class="material-icons">security</i>
-                    Anonymize Data
-                </button>
+                <button class="btn btn-success btn-full" onclick="anonymizeData()" id="anonymize-btn">Anonymize Data</button>
             </div>
 
-            <div id="anonymize-loading" class="loading hidden">
-                <i class="material-icons">hourglass_empty</i>
-                <br>Processing anonymization...
+            <div id="replace-confirm" class="confirm-box hidden" role="alertdialog" aria-labelledby="replace-confirm-title">
+                <div class="confirm-title" id="replace-confirm-title">Replace the original data?</div>
+                <div id="replace-confirm-message"></div>
+                <ul id="replace-confirm-columns"></ul>
+                <div class="confirm-actions">
+                    <button class="btn btn-danger btn-small" id="replace-confirm-yes" onclick="confirmReplace()">Yes, Replace Values</button>
+                    <button class="btn btn-secondary btn-small" id="replace-confirm-cancel" onclick="cancelReplace(true)">Cancel</button>
+                </div>
             </div>
+
+            <div id="anonymize-loading" class="loading hidden">Processing anonymization...</div>
         </div>
 
         <!-- Templates Tab -->
         <div id="templates-tab" class="tab-content">
             <div class="form-group">
-                <label class="form-label">Predefined Templates:</label>
-                <div id="predefined-templates"></div>
+                <div class="form-label">Predefined Templates:</div>
+                <div id="predefined-templates"><div class="loading">Loading templates...</div></div>
+                <div class="hint">A template adds a rule for each matching column of the analyzed sheet. Check the rules before you anonymize.</div>
             </div>
 
             <div class="form-group">
-                <label class="form-label">My Templates:</label>
-                <button class="btn btn-secondary" onclick="saveCurrentAsTemplate()" style="float: right; margin-bottom: 8px;">
-                    <i class="material-icons">save</i>
-                    Save Current Rules
-                </button>
-                <div style="clear: both;"></div>
-                <div id="user-templates"></div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <div class="form-label" style="margin: 0;">My Templates:</div>
+                    <button class="btn btn-secondary btn-small" onclick="saveCurrentAsTemplate()">Save Current Rules</button>
+                </div>
+                <div id="user-templates"><div class="loading">Loading templates...</div></div>
+                <div class="hint">Your templates are saved in your Google account and available in all your spreadsheets.</div>
             </div>
 
             <!-- Save Template Modal -->
-            <div id="save-template-modal" class="hidden" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
-                <div style="background: white; padding: 20px; border-radius: 8px; width: 90%; max-width: 400px;">
-                    <h3 style="margin-bottom: 16px;">Save Template</h3>
+            <div id="save-template-modal" class="modal hidden">
+                <div class="modal-box" role="dialog" aria-labelledby="save-template-title">
+                    <h3 id="save-template-title" style="margin-bottom: 12px; font-size: 16px;">Save Template</h3>
                     <div class="form-group">
                         <label class="form-label" for="template-name">Template Name:</label>
-                        <input type="text" class="form-input" id="template-name" placeholder="Enter template name">
+                        <input type="text" class="form-input" id="template-name" placeholder="Enter template name" maxlength="80">
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="template-description">Description:</label>
-                        <textarea class="form-textarea" id="template-description" placeholder="Describe this template"></textarea>
+                        <textarea class="form-textarea" id="template-description" placeholder="Describe this template" maxlength="300"></textarea>
                     </div>
-                    <div style="display: flex; gap: 8px; justify-content: end;">
+                    <div style="display: flex; gap: 8px; justify-content: flex-end;">
                         <button class="btn btn-secondary" onclick="closeSaveTemplateModal()">Cancel</button>
-                        <button class="btn btn-primary" onclick="saveTemplate()">Save</button>
+                        <button class="btn btn-primary" id="save-template-btn" onclick="saveTemplate()">Save</button>
                     </div>
                 </div>
             </div>
@@ -523,37 +669,63 @@
         <!-- Audit Tab -->
         <div id="audit-tab" class="tab-content">
             <div class="form-group">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                    <label class="form-label" style="margin: 0;">Anonymization History:</label>
-                    <button class="btn btn-secondary" onclick="loadAuditLogs()">
-                        <i class="material-icons">refresh</i>
-                        Refresh
-                    </button>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <div class="form-label" style="margin: 0;">Anonymization History:</div>
+                    <button class="btn btn-secondary btn-small" onclick="loadAuditLogs()">Refresh</button>
                 </div>
-                <div id="audit-logs"></div>
+                <div id="audit-logs"><div class="loading">Loading history...</div></div>
+                <div class="hint">The history records which columns and methods were used, never the data itself.</div>
             </div>
         </div>
 
-        <div id="status-message"></div>
+        <p class="footer-links"><a href="#" id="help-link" onclick="openHelp(); return false;">Help: what each method does and what can be undone</a></p>
     </div>
 
     <script>
-        let sheetInfo = {};
+        let sheetInfo = null;
         let anonymizationRules = [];
         let outputOption = 'new_sheet';
         let ruleCounter = 0;
+        let messageTimer = null;
+        // "Replace data" waiting for the user's answer: the exact request that was checked and the
+        // server's confirmation of it. Any change to the rules or the output cancels it.
+        let pendingReplace = null;
+
+        const METHOD_LABELS = {
+            hash: 'Hash',
+            mask: 'Mask',
+            partial_mask: 'Partial mask',
+            scramble: 'Scramble',
+            replace: 'Replace',
+            categorize: 'Categorize'
+        };
+
+        const METHOD_HELP = {
+            hash: 'Replaces each value with a code. The same value always gets the same code; the code cannot be turned back into the value.',
+            mask: 'Hides most characters. Emails keep the first letter and the domain.',
+            partial_mask: 'Keeps the chosen number of characters at the start and end and replaces the rest with *.',
+            scramble: 'Keeps the real values but moves them to random rows, so they no longer belong to the rest of each row.',
+            replace: 'Replaces every value with the same text, or with numbered labels (same value, same number).',
+            categorize: 'Replaces numbers with the range they fall in and text with its group or label.'
+        };
+
+        function el(id) {
+            return document.getElementById(id);
+        }
+
+        // Confirmations, results and errors can appear outside the visible part of the sidebar.
+        function reveal(element) {
+            if (element && element.scrollIntoView) element.scrollIntoView({ block: 'nearest' });
+        }
 
         // Tab Management
         function switchTab(tabName) {
-            // Remove active class from all tabs and content
-            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-            
-            // Add active class to selected tab and content
-            event.target.classList.add('active');
-            document.getElementById(tabName + '-tab').classList.add('active');
-            
-            // Load data for specific tabs
+            document.querySelectorAll('.tab').forEach(function(tab) {
+                tab.classList.toggle('active', tab.getAttribute('data-tab') === tabName);
+            });
+            document.querySelectorAll('.tab-content').forEach(function(content) { content.classList.remove('active'); });
+            el(tabName + '-tab').classList.add('active');
+
             if (tabName === 'templates') {
                 loadTemplates();
             } else if (tabName === 'audit') {
@@ -561,302 +733,438 @@
             }
         }
 
-        function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-
         // Sheet Analysis
-        function analyzeSheet() {
-            showMessage('Analyzing sheet data...', 'info');
-            document.getElementById('analyze-loading').classList.remove('hidden');
-            
+        // Without a sheet the active sheet is analyzed; every later step works on the analyzed sheet
+        // (by its ID), even when another sheet becomes active.
+        function analyzeSheet(onDone, sheetRef, quiet) {
+            cancelReplace();
+            el('analyze-loading').classList.remove('hidden');
+            el('analyze-btn').disabled = true;
             google.script.run
-                .withSuccessHandler(onSheetAnalyzed)
+                .withSuccessHandler(function(result) {
+                    onSheetAnalyzed(result, quiet);
+                    if (typeof onDone === 'function' && sheetInfo) onDone();
+                })
                 .withFailureHandler(onError)
-                .getSheetInfo();
+                .getSheetInfo(sheetRef || null);
         }
 
-        function onSheetAnalyzed(result) {
-            document.getElementById('analyze-loading').classList.add('hidden');
-            
-            if (result.error) {
-                showMessage(result.error, 'error');
+        function currentSheetRef() {
+            return sheetInfo ? { sheetId: sheetInfo.sheetId, sheetName: sheetInfo.sheetName } : {};
+        }
+
+        function onSheetAnalyzed(result, quiet) {
+            el('analyze-loading').classList.add('hidden');
+            el('analyze-btn').disabled = false;
+
+            if (!result || result.error) {
+                sheetInfo = null;
+                el('sheet-info').classList.add('hidden');
+                showMessage((result && result.error) || 'The sheet could not be analyzed.', quiet ? 'info' : 'error', true);
+                renderRules();
                 return;
             }
-            
+
             sheetInfo = result;
-            document.getElementById('sheet-name').textContent = result.sheetName;
-            document.getElementById('sheet-rows').textContent = result.numRows;
-            document.getElementById('sheet-cols').textContent = result.numCols;
-            
-            const dataTypes = [...new Set(result.columnInfo.map(col => col.type))].join(', ');
-            document.getElementById('data-types').textContent = dataTypes;
-            
-            // Display columns
-            const columnsList = document.getElementById('columns-list');
-            columnsList.innerHTML = result.columnInfo.map(col => `
-                <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #f0f0f0;">
-                    <span><strong>${escapeHtml(col.name)}</strong></span>
-                    <span style="color: #5f6368; font-size: 12px;">${escapeHtml(col.type)} (${escapeHtml(col.count)} values)</span>
-                </div>
-            `).join('');
-            
-            document.getElementById('sheet-info').classList.remove('hidden');
-            showMessage('Sheet analysis complete!', 'success');
+            el('sheet-name').textContent = result.sheetName;
+            el('sheet-rows').textContent = result.numRows;
+            el('sheet-cols').textContent = result.numCols;
+            const types = [];
+            result.columnInfo.forEach(function(col) {
+                if (types.indexOf(col.type) === -1) types.push(col.type);
+            });
+            el('data-types').textContent = types.join(', ');
+
+            el('columns-list').innerHTML = result.columnInfo.map(function(col) {
+                return '<div class="column-row">' +
+                    '<span><strong>' + escapeHtml(col.name) + '</strong>' +
+                        (col.samples.length ? '<br><span class="hint">e.g. ' + escapeHtml(col.samples.join(', ')) + '</span>' : '') + '</span>' +
+                    '<span class="column-meta">' + escapeHtml(col.type) + ' · ' + escapeHtml(col.count) + ' values' +
+                        (col.suggestedMethod ? '<br>suggested: ' + escapeHtml(METHOD_LABELS[col.suggestedMethod]) : '') + '</span>' +
+                '</div>';
+            }).join('');
+
+            el('sheet-info').classList.remove('hidden');
+            const lost = remapRules();
+            renderRules();
+            if (lost.length) {
+                showMessage('Not found in "' + result.sheetName + '": ' + lost.join(', ') + '. Choose a column for these rules.', 'info', true);
+            }
+        }
+
+        // Rules follow their column by header name, so analyzing again after columns were inserted
+        // or moved keeps each rule on its column. Returns the headers that are gone.
+        function remapRules() {
+            const lost = [];
+            const used = {};
+            anonymizationRules.forEach(function(rule) {
+                if (!rule.columnName) return;
+                const same = sheetInfo.columnInfo[rule.columnIndex];
+                let col = same && same.name === rule.columnName && !used[same.index] ? same : null;
+                if (!col) {
+                    col = sheetInfo.columnInfo.filter(function(c) { return c.name === rule.columnName && !used[c.index]; })[0] || null;
+                }
+                if (col) {
+                    rule.columnIndex = col.index;
+                    used[col.index] = true;
+                } else {
+                    lost.push(rule.columnName);
+                    rule.columnIndex = -1;
+                    rule.columnName = '';
+                }
+            });
+            return lost;
+        }
+
+        function addSuggestedRules() {
+            if (!sheetInfo) {
+                showMessage('Analyze the sheet first.', 'error');
+                return;
+            }
+            let added = 0;
+            sheetInfo.columnInfo.forEach(function(col) {
+                if (['hash', 'mask', 'partial_mask'].indexOf(col.suggestedMethod) === -1) return;
+                if (anonymizationRules.some(function(rule) { return rule.columnIndex === col.index; })) return;
+                anonymizationRules.push(newRule({ columnIndex: col.index, columnName: col.name, method: col.suggestedMethod }));
+                added++;
+            });
+            renderRules();
+            switchTab('rules');
+            showMessage(added ? 'Added ' + added + ' suggested ' + (added === 1 ? 'rule' : 'rules') + '. Review them, then click Anonymize Data.' : 'No new suggestions. Add rules yourself for any other column with personal data.', 'info');
         }
 
         // Output Options
-        function selectOutputOption(element) {
-            document.querySelectorAll('.output-option').forEach(opt => opt.classList.remove('selected'));
-            element.classList.add('selected');
-            outputOption = element.dataset.option;
+        function selectOutputOption(option) {
+            cancelReplace();
+            outputOption = option;
+            document.querySelectorAll('.output-option').forEach(function(element) {
+                element.classList.toggle('selected', element.getAttribute('data-option') === option);
+            });
         }
 
         // Rules Management
+        function newRule(values) {
+            ruleCounter++;
+            const rule = Object.assign({ enabled: true, columnIndex: -1, columnName: '', method: 'hash', options: {}, description: '' }, values || {});
+            rule.id = ruleCounter;
+            rule.options = Object.assign({}, rule.options || {});
+            return rule;
+        }
+
         function addRule() {
-            if (!sheetInfo.columnInfo) {
-                showMessage('Please analyze the sheet first.', 'error');
+            if (!sheetInfo) {
+                showMessage('Analyze the sheet first.', 'error');
                 return;
             }
-            
-            ruleCounter++;
-            const rule = {
-                id: ruleCounter,
-                enabled: true,
-                columnIndex: -1,
-                columnName: '',
-                method: 'hash',
-                options: {}
-            };
-            
-            anonymizationRules.push(rule);
+            anonymizationRules.push(newRule());
             renderRules();
         }
 
         function renderRules() {
-            const container = document.getElementById('rules-container');
+            cancelReplace();
+            const container = el('rules-container');
             if (anonymizationRules.length === 0) {
-                container.innerHTML = '<p style="color: #5f6368; font-style: italic;">No rules configured. Click "Add Rule" to start.</p>';
+                container.innerHTML = '<p class="empty">No rules configured. Click "+ Add Rule", "Add Suggested Rules" on the Analyze tab, or apply a template.</p>';
                 return;
             }
-            
-            container.innerHTML = anonymizationRules.map(rule => createRuleHTML(rule)).join('');
+            container.innerHTML = anonymizationRules.map(createRuleHTML).join('');
+        }
+
+        function findRule(ruleId) {
+            for (let i = 0; i < anonymizationRules.length; i++) {
+                if (anonymizationRules[i].id === ruleId) return anonymizationRules[i];
+            }
+            return null;
         }
 
         function createRuleHTML(rule) {
-            const columnOptions = sheetInfo.columnInfo ? sheetInfo.columnInfo.map(col => 
-                `<option value="${escapeHtml(col.index)}" ${rule.columnIndex === col.index ? 'selected' : ''}>${escapeHtml(col.name)} (${escapeHtml(col.type)})</option>`
-            ).join('') : '';
-            
-            return `
-                <div class="rule-card">
-                    <div class="rule-header">
-                        <div class="rule-title">Rule ${rule.id}</div>
-                        <div class="rule-toggle">
-                            <input type="checkbox" class="checkbox" ${rule.enabled ? 'checked' : ''} 
-                                   onchange="toggleRule(${rule.id}, this.checked)">
-                            <label>Enabled</label>
-                            <button class="btn btn-danger" onclick="removeRule(${rule.id})" style="margin-left: 8px; padding: 4px 8px;">
-                                <i class="material-icons" style="font-size: 16px;">delete</i>
-                            </button>
-                        </div>
-                    </div>
-                    
-                    <div class="rule-row">
-                        <div>
-                            <label class="form-label">Column:</label>
-                            <select class="form-select" onchange="updateRuleColumn(${rule.id}, this.value)">
-                                <option value="-1">Select Column...</option>
-                                ${columnOptions}
-                            </select>
-                        </div>
-                        <div>
-                            <label class="form-label">Method:</label>
-                            <select class="form-select" onchange="updateRuleMethod(${rule.id}, this.value)">
-                                <option value="hash" ${rule.method === 'hash' ? 'selected' : ''}>Hash</option>
-                                <option value="mask" ${rule.method === 'mask' ? 'selected' : ''}>Mask</option>
-                                <option value="partial_mask" ${rule.method === 'partial_mask' ? 'selected' : ''}>Partial Mask</option>
-                                <option value="scramble" ${rule.method === 'scramble' ? 'selected' : ''}>Scramble</option>
-                                <option value="replace" ${rule.method === 'replace' ? 'selected' : ''}>Replace</option>
-                                <option value="categorize" ${rule.method === 'categorize' ? 'selected' : ''}>Categorize</option>
-                            </select>
-                        </div>
-                    </div>
-                    
-                    <div class="method-options ${rule.columnIndex >= 0 ? 'active' : ''}" id="options-${rule.id}">
-                        ${createMethodOptionsHTML(rule)}
-                    </div>
-                    
-                    ${rule.columnIndex >= 0 ? `
-                        <button class="btn btn-secondary" onclick="previewRule(${rule.id})" style="margin-top: 8px;">
-                            <i class="material-icons">preview</i>
-                            Preview
-                        </button>
-                        <div id="preview-${rule.id}"></div>
-                    ` : ''}
-                </div>
-            `;
+            const columns = sheetInfo ? sheetInfo.columnInfo : [];
+            const id = rule.id;
+            let columnOptions = '<option value="-1">Select column...</option>';
+            columns.forEach(function(col) {
+                columnOptions += '<option value="' + escapeHtml(col.index) + '"' + (rule.columnIndex === col.index ? ' selected' : '') + '>' +
+                    escapeHtml(col.name) + ' (' + escapeHtml(col.type) + ')</option>';
+            });
+            let methodOptions = '';
+            Object.keys(METHOD_LABELS).forEach(function(method) {
+                methodOptions += '<option value="' + method + '"' + (rule.method === method ? ' selected' : '') + '>' + METHOD_LABELS[method] + '</option>';
+            });
+            return '<div class="rule-card' + (rule.enabled ? '' : ' disabled') + '" id="rule-' + id + '">' +
+                '<div class="rule-header">' +
+                    '<div class="rule-title">Rule ' + id + '</div>' +
+                    '<div class="rule-toggle">' +
+                        '<input type="checkbox" id="enabled-' + id + '"' + (rule.enabled ? ' checked' : '') + ' onchange="toggleRule(' + id + ', this.checked)">' +
+                        '<label for="enabled-' + id + '">Enabled</label>' +
+                        '<button class="btn btn-danger btn-small" onclick="removeRule(' + id + ')" title="Remove rule">Remove</button>' +
+                    '</div>' +
+                '</div>' +
+                (rule.description ? '<div class="hint" style="margin: -4px 0 8px;">' + escapeHtml(rule.description) + '</div>' : '') +
+                '<div class="rule-row">' +
+                    '<div><label class="form-label" for="column-' + id + '">Column:</label>' +
+                        '<select class="form-select" id="column-' + id + '" onchange="updateRuleColumn(' + id + ', this.value)">' + columnOptions + '</select></div>' +
+                    '<div><label class="form-label" for="method-' + id + '">Method:</label>' +
+                        '<select class="form-select" id="method-' + id + '" onchange="updateRuleMethod(' + id + ', this.value)">' + methodOptions + '</select></div>' +
+                '</div>' +
+                '<div class="hint">' + escapeHtml(METHOD_HELP[rule.method] || '') + '</div>' +
+                '<div class="method-options">' + createMethodOptionsHTML(rule) + '</div>' +
+                (rule.columnIndex >= 0
+                    ? '<button class="btn btn-secondary btn-small" id="preview-btn-' + id + '" onclick="previewRule(' + id + ')" style="margin-top: 8px;">Preview</button>' +
+                      '<div id="preview-' + id + '"></div>'
+                    : '') +
+            '</div>';
         }
 
         function createMethodOptionsHTML(rule) {
+            const o = rule.options;
+            const id = rule.id;
             switch (rule.method) {
-                case 'hash':
-                    return `
-                        <label class="form-label">Hash Type:</label>
-                        <select class="form-select" onchange="updateRuleOption(${rule.id}, 'hashType', this.value)">
-                            <option value="sha256" selected>SHA-256 (salted)</option>
-                        </select>
-                        <div class="help-text">Hashes are salted with a random per-document key, so the same value hashes consistently inside this spreadsheet but differently in another one.</div>
-                    `;
+                case 'hash': {
+                    // SHA-256 with a salt. An MD5 rule from an older template keeps MD5 until it is changed here.
+                    const md5 = (o.algorithm || o.hashType) === 'md5';
+                    const custom = o.salt === 'custom';
+                    return '<label class="form-label" for="algorithm-' + id + '">Algorithm:</label>' +
+                        '<select class="form-select" id="algorithm-' + id + '" onchange="updateRuleOption(' + id + ', \'algorithm\', this.value, true)">' +
+                            '<option value="sha256"' + (md5 ? '' : ' selected') + '>SHA-256 (salted)</option>' +
+                            (md5 ? '<option value="md5" selected>MD5 (salted, from an older template)</option>' : '') +
+                        '</select>' +
+                        '<label class="form-label" for="salt-' + id + '">Salt:</label>' +
+                        '<select class="form-select" id="salt-' + id + '" onchange="updateRuleOption(' + id + ', \'salt\', this.value, true)">' +
+                            '<option value="spreadsheet"' + (custom ? '' : ' selected') + '>Secret salt of this spreadsheet</option>' +
+                            '<option value="custom"' + (custom ? ' selected' : '') + '>My own salt (same codes in other files)</option>' +
+                        '</select>' +
+                        (custom
+                            ? '<label class="form-label" for="custom-salt-' + id + '">Your salt:</label>' +
+                              '<input type="text" class="form-input" id="custom-salt-' + id + '" value="' + escapeHtml(o.customSalt || '') + '" placeholder="A long secret phrase" ' +
+                                'onchange="updateRuleOption(' + id + ', \'customSalt\', this.value)">' +
+                              '<div class="help-text">The same value gets the same code in every spreadsheet hashed with this salt. Anyone who knows it can check guesses against the codes, so keep it secret.</div>'
+                            : '<div class="help-text">Hashes are salted with a random per-document key, so the same value hashes consistently inside this spreadsheet but differently in another one.</div>') +
+                        '<label class="checkbox-line"><input type="checkbox" id="ignore-case-' + id + '"' + (o.ignoreCase !== false ? ' checked' : '') +
+                            ' onchange="updateRuleOption(' + id + ', \'ignoreCase\', this.checked)"> Ignore upper/lower case (spaces around a value are always ignored)</label>';
+                }
                 case 'mask':
-                    return `
-                        <label class="form-label">Mask Pattern:</label>
-                        <input type="text" class="form-input" value="${escapeHtml(rule.options.maskPattern || '****')}"
-                               onchange="updateRuleOption(${rule.id}, 'maskPattern', this.value)" placeholder="****">
-                    `;
+                    return '<label class="form-label" for="mask-pattern-' + id + '">Mask pattern:</label>' +
+                        '<input type="text" class="form-input" id="mask-pattern-' + id + '" value="' + escapeHtml(o.maskPattern || '****') + '" maxlength="20" ' +
+                            'onchange="updateRuleOption(' + id + ', \'maskPattern\', this.value)" placeholder="****">';
                 case 'partial_mask':
-                    return `
-                        <div class="rule-row">
-                            <div>
-                                <label class="form-label">Keep Start:</label>
-                                <input type="number" class="form-input" value="${escapeHtml(rule.options.keepStart || 2)}" min="0" max="10"
-                                       onchange="updateRuleOption(${rule.id}, 'keepStart', parseInt(this.value))">
-                            </div>
-                            <div>
-                                <label class="form-label">Keep End:</label>
-                                <input type="number" class="form-input" value="${escapeHtml(rule.options.keepEnd || 2)}" min="0" max="10"
-                                       onchange="updateRuleOption(${rule.id}, 'keepEnd', parseInt(this.value))">
-                            </div>
-                        </div>
-                    `;
+                    return '<div class="rule-row">' +
+                        '<div><label class="form-label" for="keep-start-' + id + '">Keep start:</label>' +
+                            '<input type="number" class="form-input" id="keep-start-' + id + '" value="' + escapeHtml(o.keepStart === undefined ? 2 : o.keepStart) + '" min="0" max="20" ' +
+                                'onchange="updateRuleOption(' + id + ', \'keepStart\', this.value)"></div>' +
+                        '<div><label class="form-label" for="keep-end-' + id + '">Keep end:</label>' +
+                            '<input type="number" class="form-input" id="keep-end-' + id + '" value="' + escapeHtml(o.keepEnd === undefined ? 2 : o.keepEnd) + '" min="0" max="20" ' +
+                                'onchange="updateRuleOption(' + id + ', \'keepEnd\', this.value)"></div>' +
+                    '</div><div class="hint">For example 0 and 4 keeps only the last 4 digits of a card number.</div>';
                 case 'replace':
-                    return `
-                        <label class="form-label">Replacement Text:</label>
-                        <input type="text" class="form-input" value="${escapeHtml(rule.options.replacement || 'ANONYMIZED')}"
-                               onchange="updateRuleOption(${rule.id}, 'replacement', this.value)" placeholder="ANONYMIZED">
-                    `;
+                    return '<label class="form-label" for="replacement-' + id + '">Replacement text:</label>' +
+                        '<input type="text" class="form-input" id="replacement-' + id + '" value="' + escapeHtml(o.replacement || 'ANONYMIZED') + '" maxlength="100" ' +
+                            'onchange="updateRuleOption(' + id + ', \'replacement\', this.value)" placeholder="ANONYMIZED">' +
+                        '<label class="checkbox-line"><input type="checkbox" id="numbered-' + id + '"' + (o.numbered ? ' checked' : '') +
+                            ' onchange="updateRuleOption(' + id + ', \'numbered\', this.checked)"> Number each distinct value (Participant 1, Participant 2, ...)</label>';
                 case 'categorize':
-                    return `
-                        <label class="form-label">Categories:</label>
-                        <textarea class="form-textarea" placeholder="Enter categories (one per line) or ranges (min-max:label)"
-                                  onchange="updateRuleCategories(${rule.id}, this.value)">${escapeHtml(rule.options.categories ? rule.options.categories.map(c => c.label || `${c.min}-${c.max}:${c.label}`).join('\n') : '')}</textarea>
-                    `;
+                    return '<label class="form-label" for="categories-' + id + '">Categories (one per line):</label>' +
+                        '<textarea class="form-textarea" id="categories-' + id + '" placeholder="18-25: Young adult&#10;26-40: Adult&#10;Management: CEO, CTO, Director" ' +
+                            'onchange="updateRuleOption(' + id + ', \'categoriesText\', this.value)">' + escapeHtml(o.categoriesText || '') + '</textarea>' +
+                        '<div class="help-text">Use "min-max: label" for number ranges and "label: value1, value2" for text values. ' +
+                            'Lines with only a label share out the remaining text values: the same value always gets the same label.</div>' +
+                        '<label class="form-label" for="other-label-' + id + '">Label for anything else:</label>' +
+                        '<input type="text" class="form-input" id="other-label-' + id + '" value="' + escapeHtml(o.otherLabel || 'Other') + '" ' +
+                            'onchange="updateRuleOption(' + id + ', \'otherLabel\', this.value)">';
+                case 'scramble':
+                    return '<div class="hint">No options. The original order is not stored, so it cannot be restored by AnonFlow.</div>';
                 default:
                     return '';
             }
         }
 
         function toggleRule(ruleId, enabled) {
-            const rule = anonymizationRules.find(r => r.id === ruleId);
+            const rule = findRule(ruleId);
             if (rule) {
                 rule.enabled = enabled;
+                renderRules();
             }
         }
 
         function updateRuleColumn(ruleId, columnIndex) {
-            const rule = anonymizationRules.find(r => r.id === ruleId);
-            if (rule) {
-                rule.columnIndex = parseInt(columnIndex);
-                rule.columnName = sheetInfo.columnInfo[columnIndex]?.name || '';
-                renderRules();
-            }
+            const rule = findRule(ruleId);
+            if (!rule) return;
+            rule.columnIndex = parseInt(columnIndex, 10);
+            const col = sheetInfo && sheetInfo.columnInfo[rule.columnIndex];
+            rule.columnName = col ? col.name : '';
+            if (!col) rule.columnIndex = -1;
+            renderRules();
         }
 
         function updateRuleMethod(ruleId, method) {
-            const rule = anonymizationRules.find(r => r.id === ruleId);
+            const rule = findRule(ruleId);
             if (rule) {
                 rule.method = method;
-                rule.options = {}; // Reset options
+                rule.options = {};
                 renderRules();
             }
         }
 
-        function updateRuleOption(ruleId, key, value) {
-            const rule = anonymizationRules.find(r => r.id === ruleId);
-            if (rule) {
-                rule.options[key] = value;
-            }
-        }
-
-        function updateRuleCategories(ruleId, text) {
-            const rule = anonymizationRules.find(r => r.id === ruleId);
-            if (rule) {
-                const categories = text.split('\n').filter(line => line.trim()).map(line => {
-                    if (line.includes('-') && line.includes(':')) {
-                        const [range, label] = line.split(':');
-                        const [min, max] = range.split('-').map(n => parseInt(n.trim()));
-                        return { min, max, label: label.trim() };
-                    }
-                    return { label: line.trim() };
-                });
-                rule.options.categories = categories;
-            }
+        function updateRuleOption(ruleId, key, value, rerender) {
+            const rule = findRule(ruleId);
+            if (!rule) return;
+            cancelReplace();
+            rule.options[key] = value;
+            if (key === 'algorithm') delete rule.options.hashType;
+            if (rerender) renderRules();
         }
 
         function removeRule(ruleId) {
-            anonymizationRules = anonymizationRules.filter(r => r.id !== ruleId);
+            anonymizationRules = anonymizationRules.filter(function(rule) { return rule.id !== ruleId; });
             renderRules();
         }
 
         function previewRule(ruleId) {
-            const rule = anonymizationRules.find(r => r.id === ruleId);
+            const rule = findRule(ruleId);
             if (!rule || rule.columnIndex < 0) return;
-            
+            const previewDiv = el('preview-' + ruleId);
+            previewDiv.innerHTML = '<div class="loading">Loading preview...</div>';
+            const show = function(html) {
+                const target = el('preview-' + ruleId);
+                if (!target) return;
+                target.innerHTML = html;
+                reveal(target);
+            };
+            const ref = currentSheetRef();
+            ref.columnName = rule.columnName;
             google.script.run
-                .withSuccessHandler((result) => {
-                    const previewDiv = document.getElementById(`preview-${ruleId}`);
-                    if (result.error) {
-                        previewDiv.innerHTML = `<div class="error">${escapeHtml(result.error)}</div>`;
+                .withSuccessHandler(function(result) {
+                    if (!result || result.error) {
+                        show('<div class="message error">' + escapeHtml((result && result.error) || 'No preview available.') + '</div>');
                         return;
                     }
-                    
-                    const previewHTML = result.original.map((orig, i) => `
-                        <div class="preview-row">
-                            <span class="original">${escapeHtml(orig)}</span>
-                            <span class="anonymized">${escapeHtml(result.anonymized[i])}</span>
-                        </div>
-                    `).join('');
-                    
-                    previewDiv.innerHTML = `<div class="preview-section">${previewHTML}</div>`;
+                    if (!result.original.length) {
+                        show('<div class="preview-section empty">This column has no values to preview.</div>');
+                        return;
+                    }
+                    show('<div class="preview-section">' +
+                        result.original.map(function(original, i) {
+                            return '<div class="preview-row"><span class="original">' + escapeHtml(original) + '</span>' +
+                                '<span class="anonymized">' + escapeHtml(result.anonymized[i]) + '</span></div>';
+                        }).join('') +
+                        (result.note ? '<div class="hint">' + escapeHtml(result.note) + '</div>' : '') +
+                    '</div>');
                 })
-                .withFailureHandler(onError)
-                .previewAnonymization(rule.columnIndex, rule.method, rule.options);
+                .withFailureHandler(function(error) {
+                    show('<div class="message error">' + escapeHtml(errorText(error)) + '</div>');
+                })
+                .previewAnonymization(rule.columnIndex, rule.method, rule.options, ref);
         }
 
         // Anonymization
+        function buildConfig() {
+            return {
+                sheetId: sheetInfo.sheetId,
+                sheetName: sheetInfo.sheetName,
+                outputOption: outputOption,
+                rules: anonymizationRules.map(function(rule) {
+                    return {
+                        enabled: rule.enabled,
+                        columnIndex: rule.columnIndex,
+                        columnName: rule.columnName,
+                        method: rule.method,
+                        options: JSON.parse(JSON.stringify(rule.options))
+                    };
+                })
+            };
+        }
+
+        function setBusy(busy) {
+            el('anonymize-loading').classList.toggle('hidden', !busy);
+            el('anonymize-btn').disabled = busy;
+        }
+
         function anonymizeData() {
+            cancelReplace();
+            if (!sheetInfo) {
+                showMessage('Analyze the sheet first.', 'error');
+                return;
+            }
             if (anonymizationRules.length === 0) {
                 showMessage('Please add at least one anonymization rule.', 'error');
                 return;
             }
-            
-            const enabledRules = anonymizationRules.filter(r => r.enabled);
+            const enabledRules = anonymizationRules.filter(function(rule) { return rule.enabled; });
             if (enabledRules.length === 0) {
                 showMessage('Please enable at least one rule.', 'error');
                 return;
             }
-            
-            const config = {
-                rules: anonymizationRules,
-                outputOption: outputOption
-            };
-            
-            document.getElementById('anonymize-loading').classList.remove('hidden');
-            document.getElementById('anonymize-btn').disabled = true;
-            
+            if (enabledRules.some(function(rule) { return rule.columnIndex < 0; })) {
+                showMessage('Choose a column for every enabled rule, or turn the rule off.', 'error');
+                return;
+            }
+
+            const config = buildConfig();
+            setBusy(true);
+            if (outputOption === 'replace') {
+                // Nothing is replaced yet: the server checks the rules and says exactly what would change.
+                google.script.run
+                    .withSuccessHandler(function(result) {
+                        setBusy(false);
+                        if (!result || !result.success) {
+                            showMessage('Nothing was changed: ' + ((result && result.error) || 'unknown error'), 'error');
+                            return;
+                        }
+                        showReplaceConfirmation(config, result);
+                    })
+                    .withFailureHandler(onError)
+                    .prepareAnonymization(config);
+                return;
+            }
             google.script.run
                 .withSuccessHandler(onAnonymizationComplete)
                 .withFailureHandler(onError)
                 .anonymizeData(config);
         }
 
+        function showReplaceConfirmation(config, result) {
+            pendingReplace = { config: config, confirmation: result.confirmation };
+            el('replace-confirm-message').textContent = result.message;
+            el('replace-confirm-columns').innerHTML = result.columns.map(function(column) {
+                return '<li>' + escapeHtml(column) + '</li>';
+            }).join('');
+            el('replace-confirm').classList.remove('hidden');
+            reveal(el('replace-confirm'));
+        }
+
+        function confirmReplace() {
+            if (!pendingReplace) return;
+            const request = Object.assign({}, pendingReplace.config, { confirmation: pendingReplace.confirmation });
+            pendingReplace = null;
+            el('replace-confirm').classList.add('hidden');
+            setBusy(true);
+            google.script.run
+                .withSuccessHandler(onAnonymizationComplete)
+                .withFailureHandler(onError)
+                .anonymizeData(request);
+        }
+
+        function cancelReplace(byUser) {
+            const wasPending = !!pendingReplace;
+            pendingReplace = null;
+            const box = el('replace-confirm');
+            if (box) box.classList.add('hidden');
+            if (byUser && wasPending) showMessage('Cancelled. Nothing was changed.', 'info');
+        }
+
         function onAnonymizationComplete(result) {
-            document.getElementById('anonymize-loading').classList.add('hidden');
-            document.getElementById('anonymize-btn').disabled = false;
-            
-            if (result.success) {
-                showMessage(`Anonymization complete! Processed ${result.recordsProcessed} records in ${result.processedColumns} columns. Output saved to: ${result.targetSheet}`, 'success');
-                switchTab('audit'); // Switch to audit tab to show the log
+            setBusy(false);
+
+            if (result && result.success) {
+                const rows = result.recordsProcessed + (result.recordsProcessed === 1 ? ' row' : ' rows');
+                const cols = result.processedColumns + (result.processedColumns === 1 ? ' column' : ' columns');
+                let message = 'Anonymization complete: ' + rows + ', ' + cols + '. ';
+                message += result.outputOption === 'new_sheet'
+                    ? 'Saved to the new sheet "' + result.targetSheet + '". The original sheet is unchanged and still in this spreadsheet: to share only the anonymized data, right-click the new tab > Copy to > New spreadsheet.'
+                    : 'The original values in "' + result.targetSheet + '" were replaced. File > Version history can still bring them back.';
+                switchTab('audit');
+                showMessage(message, 'success', true);
+                if (result.outputOption === 'replace') analyzeSheet(null, currentSheetRef(), true);
             } else {
-                showMessage('Anonymization failed: ' + result.error, 'error');
+                showMessage('Anonymization failed: ' + ((result && result.error) || 'unknown error'), 'error');
             }
         }
 
@@ -866,7 +1174,7 @@
                 .withSuccessHandler(onTemplatesLoaded)
                 .withFailureHandler(onError)
                 .getAnonymizationTemplates();
-                
+
             google.script.run
                 .withSuccessHandler(onUserTemplatesLoaded)
                 .withFailureHandler(onError)
@@ -874,47 +1182,59 @@
         }
 
         function onTemplatesLoaded(templates) {
-            const container = document.getElementById('predefined-templates');
-            container.innerHTML = templates.map(template => `
-                <div class="template-item" onclick="applyTemplate('${escapeHtml(template.name)}')">
-                    <div class="template-name">${escapeHtml(template.name)}</div>
-                    <div class="template-desc">${escapeHtml(template.description)}</div>
-                </div>
-            `).join('');
+            el('predefined-templates').innerHTML = (templates || []).map(function(template) {
+                return '<div class="template-item">' +
+                    '<div class="template-name">' + escapeHtml(template.name) + '</div>' +
+                    '<div class="template-desc">' + escapeHtml(template.description) + '</div>' +
+                    '<div class="template-actions">' +
+                        '<button class="btn btn-primary btn-small" data-template="' + escapeHtml(safeId(template.id)) + '" onclick="applyTemplate(\'predefined\', \'' + safeId(template.id) + '\')">Apply</button>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
         }
 
         function onUserTemplatesLoaded(templates) {
-            const container = document.getElementById('user-templates');
-            if (templates.length === 0) {
-                container.innerHTML = '<p style="color: #5f6368; font-style: italic;">No saved templates.</p>';
+            const container = el('user-templates');
+            if (!templates || templates.length === 0) {
+                container.innerHTML = '<p class="empty">No saved templates.</p>';
                 return;
             }
-            
-            container.innerHTML = templates.map(template => `
-                <div class="template-item" style="position: relative;">
-                    <div onclick="applyUserTemplate('${escapeHtml(template.id)}')">
-                        <div class="template-name">${escapeHtml(template.name)}</div>
-                        <div class="template-desc">${escapeHtml(template.description)}</div>
-                        <div style="font-size: 10px; color: #9aa0a6; margin-top: 4px;">
-                            Created: ${new Date(template.created).toLocaleDateString()}
-                        </div>
-                    </div>
-                    <button class="btn btn-danger" onclick="deleteTemplate('${escapeHtml(template.id)}')"
-                            style="position: absolute; top: 8px; right: 8px; padding: 2px 6px;">
-                        <i class="material-icons" style="font-size: 14px;">delete</i>
-                    </button>
-                </div>
-            `).join('');
+            container.innerHTML = templates.map(function(template) {
+                return '<div class="template-item">' +
+                    '<div class="template-name">' + escapeHtml(template.name) + '</div>' +
+                    (template.description ? '<div class="template-desc">' + escapeHtml(template.description) + '</div>' : '') +
+                    '<div class="hint">' + escapeHtml(template.ruleCount) + (template.ruleCount === 1 ? ' rule' : ' rules') + (template.created ? ' · saved ' + escapeHtml(template.created) : '') + '</div>' +
+                    '<div class="template-actions">' +
+                        '<button class="btn btn-primary btn-small" onclick="applyTemplate(\'user\', \'' + safeId(template.id) + '\')">Apply</button>' +
+                        '<button class="btn btn-danger btn-small" onclick="deleteTemplate(\'' + safeId(template.id) + '\')">Delete</button>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
         }
 
-        function applyTemplate(templateName) {
-            // Apply predefined template logic here
-            showMessage(`Applied template: ${templateName}`, 'success');
-        }
-
-        function applyUserTemplate(templateId) {
-            // Apply user template logic here
-            showMessage(`Applied user template`, 'success');
+        function applyTemplate(type, templateId) {
+            if (anonymizationRules.length && !confirm('Replace your current rules with this template?')) return;
+            cancelReplace();
+            const ref = currentSheetRef();
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (!result || !result.success) {
+                        showMessage('Could not apply the template: ' + ((result && result.error) || 'unknown error'), 'error');
+                        return;
+                    }
+                    const finish = function() {
+                        anonymizationRules = result.rules.map(function(rule) { return newRule(rule); });
+                        renderRules();
+                        switchTab('rules');
+                        let message = 'Applied "' + result.templateName + '": ' + result.rules.length + (result.rules.length === 1 ? ' rule' : ' rules') + '. Check them, then click Anonymize Data.';
+                        if (result.unmatched.length) message += ' No matching column for: ' + result.unmatched.join(', ') + '; choose a column or remove these rules.';
+                        showMessage(message, 'info', true);
+                    };
+                    if (sheetInfo) finish();
+                    else analyzeSheet(finish);
+                })
+                .withFailureHandler(onError)
+                .getTemplateRules({ type: type, id: templateId, sheetId: ref.sheetId, sheetName: ref.sheetName });
         }
 
         function saveCurrentAsTemplate() {
@@ -922,55 +1242,60 @@
                 showMessage('No rules to save as template.', 'error');
                 return;
             }
-            
-            document.getElementById('save-template-modal').classList.remove('hidden');
+            el('save-template-modal').classList.remove('hidden');
+            el('template-name').focus();
         }
 
         function closeSaveTemplateModal() {
-            document.getElementById('save-template-modal').classList.add('hidden');
-            document.getElementById('template-name').value = '';
-            document.getElementById('template-description').value = '';
+            el('save-template-modal').classList.add('hidden');
+            el('template-name').value = '';
+            el('template-description').value = '';
         }
 
         function saveTemplate() {
-            const name = document.getElementById('template-name').value.trim();
-            const description = document.getElementById('template-description').value.trim();
-            
+            const name = el('template-name').value.trim();
+            const description = el('template-description').value.trim();
             if (!name) {
                 showMessage('Please enter a template name.', 'error');
                 return;
             }
-            
-            const template = {
-                name: name,
-                description: description,
-                rules: anonymizationRules
-            };
-            
+            const button = el('save-template-btn');
+            button.disabled = true;
             google.script.run
-                .withSuccessHandler((result) => {
-                    if (result.success) {
-                        showMessage('Template saved successfully!', 'success');
+                .withSuccessHandler(function(result) {
+                    button.disabled = false;
+                    if (result && result.success) {
                         closeSaveTemplateModal();
+                        showMessage('Template "' + name + '" saved.', 'success');
                         loadTemplates();
                     } else {
-                        showMessage('Failed to save template: ' + result.error, 'error');
+                        closeSaveTemplateModal();
+                        showMessage('Failed to save template: ' + ((result && result.error) || 'unknown error'), 'error');
                     }
                 })
-                .withFailureHandler(onError)
-                .saveAnonymizationTemplate(template);
+                .withFailureHandler(function(error) {
+                    button.disabled = false;
+                    closeSaveTemplateModal();
+                    onError(error);
+                })
+                .saveAnonymizationTemplate({
+                    name: name,
+                    description: description,
+                    rules: anonymizationRules.map(function(rule) {
+                        return { columnName: rule.columnName, method: rule.method, options: rule.options };
+                    })
+                });
         }
 
         function deleteTemplate(templateId) {
-            if (!confirm('Are you sure you want to delete this template?')) return;
-            
+            if (!confirm('Delete this template?')) return;
             google.script.run
-                .withSuccessHandler((result) => {
-                    if (result.success) {
-                        showMessage('Template deleted successfully!', 'success');
+                .withSuccessHandler(function(result) {
+                    if (result && result.success) {
+                        showMessage('Template deleted.', 'success');
                         loadTemplates();
                     } else {
-                        showMessage('Failed to delete template: ' + result.error, 'error');
+                        showMessage('Failed to delete template: ' + ((result && result.error) || 'unknown error'), 'error');
                     }
                 })
                 .withFailureHandler(onError)
@@ -986,48 +1311,72 @@
         }
 
         function onAuditLogsLoaded(logs) {
-            const container = document.getElementById('audit-logs');
-            if (logs.length === 0) {
-                container.innerHTML = '<p style="color: #5f6368; font-style: italic;">No anonymization history found.</p>';
+            const container = el('audit-logs');
+            if (!logs || logs.length === 0) {
+                container.innerHTML = '<p class="empty">No anonymization history found.</p>';
                 return;
             }
-            
-            container.innerHTML = logs.map(log => `
-                <div class="log-item">
-                    <div class="log-header">
-                        <strong>${escapeHtml(log.sheetName)}</strong>
-                        <span class="log-timestamp">${new Date(log.timestamp).toLocaleString()}</span>
-                    </div>
-                    <div class="log-details">
-                        Processed ${escapeHtml(log.processedColumns)} columns • Output: ${log.outputOption === 'new_sheet' ? 'New Sheet' : 'Replaced Data'}
-                        <br>
-                        Rules: ${log.rules.map(r => `${escapeHtml(r.column)} (${escapeHtml(r.method)})`).join(', ')}
-                    </div>
-                </div>
-            `).join('');
+            container.innerHTML = logs.map(function(log) {
+                return '<div class="log-item">' +
+                    '<div class="log-header">' +
+                        '<strong>' + escapeHtml(log.sheetName) + '</strong>' +
+                        '<span class="log-timestamp">' + escapeHtml(log.timestamp) + '</span>' +
+                    '</div>' +
+                    '<div class="log-details">' +
+                        escapeHtml(log.records) + ' rows, ' + escapeHtml(log.processedColumns) + ' columns · ' +
+                        (log.outputOption === 'new_sheet' ? 'new sheet "' + escapeHtml(log.targetSheet) + '"' : 'original replaced') +
+                        '<br>Rules: ' + escapeHtml(log.rules.map(function(rule) {
+                            return rule.column + ' (' + (METHOD_LABELS[rule.method] || rule.method) + ')';
+                        }).join(', ')) +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        function openHelp() {
+            google.script.run
+                .withFailureHandler(onError)
+                .showAbout();
         }
 
         // Utility Functions
-        function showMessage(message, type) {
-            const statusDiv = document.getElementById('status-message');
-            statusDiv.innerHTML = `<div class="${type}">${escapeHtml(message)}</div>`;
-            setTimeout(() => {
-                statusDiv.innerHTML = '';
-            }, 5000);
+        function showMessage(message, type, sticky) {
+            const statusDiv = el('status-message');
+            statusDiv.innerHTML = '<div class="message ' + type + '"><span>' + escapeHtml(message) + '</span>' +
+                '<button class="message-close" onclick="clearMessage()" aria-label="Dismiss">&times;</button></div>';
+            reveal(statusDiv);
+            clearTimeout(messageTimer);
+            if (type !== 'error' && !sticky) messageTimer = setTimeout(clearMessage, 6000);
+        }
+
+        function clearMessage() {
+            el('status-message').innerHTML = '';
         }
 
         function onError(error) {
-            console.error('Error:', error);
-            showMessage('An error occurred: ' + error.toString(), 'error');
-            
-            // Hide any loading indicators
-            document.querySelectorAll('.loading').forEach(el => el.classList.add('hidden'));
-            document.getElementById('anonymize-btn').disabled = false;
+            showMessage('An error occurred: ' + errorText(error), 'error');
+            document.querySelectorAll('.loading').forEach(function(element) {
+                if (element.id) element.classList.add('hidden');
+            });
+            el('anonymize-btn').disabled = false;
+            el('analyze-btn').disabled = false;
         }
 
-        // Initialize
+        function errorText(error) {
+            return error && error.message ? error.message : String(error);
+        }
+
+        // Template IDs are UUIDs or plain words; anything else is dropped before it goes into an onclick.
+        function safeId(id) {
+            return String(id).replace(/[^\w-]/g, '');
+        }
+
+        function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+        // Initialize: analyze the active sheet straight away.
         document.addEventListener('DOMContentLoaded', function() {
             renderRules();
+            analyzeSheet(null, null, true);
         });
     </script>
 </body>
