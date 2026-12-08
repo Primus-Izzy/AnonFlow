@@ -92,6 +92,12 @@
             color: #3c4043;
         }
 
+        .help-text {
+            font-size: 12px;
+            color: #5f6368;
+            margin-top: 4px;
+        }
+
         .form-input, .form-select, .form-textarea {
             width: 100%;
             padding: 8px 12px;
@@ -499,11 +505,11 @@
                 <div style="background: white; padding: 20px; border-radius: 8px; width: 90%; max-width: 400px;">
                     <h3 style="margin-bottom: 16px;">Save Template</h3>
                     <div class="form-group">
-                        <label class="form-label">Template Name:</label>
+                        <label class="form-label" for="template-name">Template Name:</label>
                         <input type="text" class="form-input" id="template-name" placeholder="Enter template name">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Description:</label>
+                        <label class="form-label" for="template-description">Description:</label>
                         <textarea class="form-textarea" id="template-description" placeholder="Describe this template"></textarea>
                     </div>
                     <div style="display: flex; gap: 8px; justify-content: end;">
@@ -555,6 +561,8 @@
             }
         }
 
+        function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
         // Sheet Analysis
         function analyzeSheet() {
             showMessage('Analyzing sheet data...', 'info');
@@ -586,8 +594,8 @@
             const columnsList = document.getElementById('columns-list');
             columnsList.innerHTML = result.columnInfo.map(col => `
                 <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #f0f0f0;">
-                    <span><strong>${col.name}</strong></span>
-                    <span style="color: #5f6368; font-size: 12px;">${col.type} (${col.count} values)</span>
+                    <span><strong>${escapeHtml(col.name)}</strong></span>
+                    <span style="color: #5f6368; font-size: 12px;">${escapeHtml(col.type)} (${escapeHtml(col.count)} values)</span>
                 </div>
             `).join('');
             
@@ -635,7 +643,7 @@
 
         function createRuleHTML(rule) {
             const columnOptions = sheetInfo.columnInfo ? sheetInfo.columnInfo.map(col => 
-                `<option value="${col.index}" ${rule.columnIndex === col.index ? 'selected' : ''}>${col.name} (${col.type})</option>`
+                `<option value="${escapeHtml(col.index)}" ${rule.columnIndex === col.index ? 'selected' : ''}>${escapeHtml(col.name)} (${escapeHtml(col.type)})</option>`
             ).join('') : '';
             
             return `
@@ -694,14 +702,14 @@
                     return `
                         <label class="form-label">Hash Type:</label>
                         <select class="form-select" onchange="updateRuleOption(${rule.id}, 'hashType', this.value)">
-                            <option value="md5" ${rule.options.hashType === 'md5' ? 'selected' : ''}>MD5</option>
-                            <option value="sha256" ${rule.options.hashType === 'sha256' ? 'selected' : ''}>SHA-256</option>
+                            <option value="sha256" selected>SHA-256 (salted)</option>
                         </select>
+                        <div class="help-text">Hashes are salted with a random per-document key, so the same value hashes consistently inside this spreadsheet but differently in another one.</div>
                     `;
                 case 'mask':
                     return `
                         <label class="form-label">Mask Pattern:</label>
-                        <input type="text" class="form-input" value="${rule.options.maskPattern || '****'}" 
+                        <input type="text" class="form-input" value="${escapeHtml(rule.options.maskPattern || '****')}"
                                onchange="updateRuleOption(${rule.id}, 'maskPattern', this.value)" placeholder="****">
                     `;
                 case 'partial_mask':
@@ -709,12 +717,12 @@
                         <div class="rule-row">
                             <div>
                                 <label class="form-label">Keep Start:</label>
-                                <input type="number" class="form-input" value="${rule.options.keepStart || 2}" min="0" max="10"
+                                <input type="number" class="form-input" value="${escapeHtml(rule.options.keepStart || 2)}" min="0" max="10"
                                        onchange="updateRuleOption(${rule.id}, 'keepStart', parseInt(this.value))">
                             </div>
                             <div>
                                 <label class="form-label">Keep End:</label>
-                                <input type="number" class="form-input" value="${rule.options.keepEnd || 2}" min="0" max="10"
+                                <input type="number" class="form-input" value="${escapeHtml(rule.options.keepEnd || 2)}" min="0" max="10"
                                        onchange="updateRuleOption(${rule.id}, 'keepEnd', parseInt(this.value))">
                             </div>
                         </div>
@@ -722,14 +730,14 @@
                 case 'replace':
                     return `
                         <label class="form-label">Replacement Text:</label>
-                        <input type="text" class="form-input" value="${rule.options.replacement || 'ANONYMIZED'}" 
+                        <input type="text" class="form-input" value="${escapeHtml(rule.options.replacement || 'ANONYMIZED')}"
                                onchange="updateRuleOption(${rule.id}, 'replacement', this.value)" placeholder="ANONYMIZED">
                     `;
                 case 'categorize':
                     return `
                         <label class="form-label">Categories:</label>
                         <textarea class="form-textarea" placeholder="Enter categories (one per line) or ranges (min-max:label)"
-                                  onchange="updateRuleCategories(${rule.id}, this.value)">${rule.options.categories ? rule.options.categories.map(c => c.label || `${c.min}-${c.max}:${c.label}`).join('\n') : ''}</textarea>
+                                  onchange="updateRuleCategories(${rule.id}, this.value)">${escapeHtml(rule.options.categories ? rule.options.categories.map(c => c.label || `${c.min}-${c.max}:${c.label}`).join('\n') : '')}</textarea>
                     `;
                 default:
                     return '';
@@ -796,14 +804,14 @@
                 .withSuccessHandler((result) => {
                     const previewDiv = document.getElementById(`preview-${ruleId}`);
                     if (result.error) {
-                        previewDiv.innerHTML = `<div class="error">${result.error}</div>`;
+                        previewDiv.innerHTML = `<div class="error">${escapeHtml(result.error)}</div>`;
                         return;
                     }
                     
                     const previewHTML = result.original.map((orig, i) => `
                         <div class="preview-row">
-                            <span class="original">${orig}</span>
-                            <span class="anonymized">${result.anonymized[i]}</span>
+                            <span class="original">${escapeHtml(orig)}</span>
+                            <span class="anonymized">${escapeHtml(result.anonymized[i])}</span>
                         </div>
                     `).join('');
                     
@@ -868,9 +876,9 @@
         function onTemplatesLoaded(templates) {
             const container = document.getElementById('predefined-templates');
             container.innerHTML = templates.map(template => `
-                <div class="template-item" onclick="applyTemplate('${template.name}')">
-                    <div class="template-name">${template.name}</div>
-                    <div class="template-desc">${template.description}</div>
+                <div class="template-item" onclick="applyTemplate('${escapeHtml(template.name)}')">
+                    <div class="template-name">${escapeHtml(template.name)}</div>
+                    <div class="template-desc">${escapeHtml(template.description)}</div>
                 </div>
             `).join('');
         }
@@ -884,14 +892,14 @@
             
             container.innerHTML = templates.map(template => `
                 <div class="template-item" style="position: relative;">
-                    <div onclick="applyUserTemplate('${template.id}')">
-                        <div class="template-name">${template.name}</div>
-                        <div class="template-desc">${template.description}</div>
+                    <div onclick="applyUserTemplate('${escapeHtml(template.id)}')">
+                        <div class="template-name">${escapeHtml(template.name)}</div>
+                        <div class="template-desc">${escapeHtml(template.description)}</div>
                         <div style="font-size: 10px; color: #9aa0a6; margin-top: 4px;">
                             Created: ${new Date(template.created).toLocaleDateString()}
                         </div>
                     </div>
-                    <button class="btn btn-danger" onclick="deleteTemplate('${template.id}')" 
+                    <button class="btn btn-danger" onclick="deleteTemplate('${escapeHtml(template.id)}')"
                             style="position: absolute; top: 8px; right: 8px; padding: 2px 6px;">
                         <i class="material-icons" style="font-size: 14px;">delete</i>
                     </button>
@@ -987,13 +995,13 @@
             container.innerHTML = logs.map(log => `
                 <div class="log-item">
                     <div class="log-header">
-                        <strong>${log.sheetName}</strong>
+                        <strong>${escapeHtml(log.sheetName)}</strong>
                         <span class="log-timestamp">${new Date(log.timestamp).toLocaleString()}</span>
                     </div>
                     <div class="log-details">
-                        Processed ${log.processedColumns} columns • Output: ${log.outputOption === 'new_sheet' ? 'New Sheet' : 'Replaced Data'}
+                        Processed ${escapeHtml(log.processedColumns)} columns • Output: ${log.outputOption === 'new_sheet' ? 'New Sheet' : 'Replaced Data'}
                         <br>
-                        Rules: ${log.rules.map(r => `${r.column} (${r.method})`).join(', ')}
+                        Rules: ${log.rules.map(r => `${escapeHtml(r.column)} (${escapeHtml(r.method)})`).join(', ')}
                     </div>
                 </div>
             `).join('');
@@ -1002,7 +1010,7 @@
         // Utility Functions
         function showMessage(message, type) {
             const statusDiv = document.getElementById('status-message');
-            statusDiv.innerHTML = `<div class="${type}">${message}</div>`;
+            statusDiv.innerHTML = `<div class="${type}">${escapeHtml(message)}</div>`;
             setTimeout(() => {
                 statusDiv.innerHTML = '';
             }, 5000);

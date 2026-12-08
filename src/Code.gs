@@ -8,7 +8,7 @@
  */
 function onOpen() {
   const ui = SpreadsheetApp.getUi();
-  ui.createMenu('AnonFlow')
+  ui.createAddonMenu()
     .addItem('Open Anonymization Panel', 'showSidebar')
     .addSeparator()
     .addItem('About AnonFlow', 'showAbout')
@@ -219,7 +219,7 @@ function applyAnonymizationRule(columnData, rule) {
     case 'hash':
       dataToProcess.forEach((value, index) => {
         if (value !== '') {
-          result[index + 1] = hashValue(value.toString(), rule.hashType || 'md5');
+          result[index + 1] = hashValue(value.toString(), rule.hashType || 'sha256');
         }
       });
       break;
@@ -273,16 +273,61 @@ function scrambleArray(arr) {
 }
 
 /**
- * Hashes a value using specified algorithm
+ * Property key holding this document's hash salt.
+ */
+const ANONFLOW_SALT_PROPERTY = 'anonflow_hash_salt';
+
+/**
+ * Returns this document's random hash salt, creating it on first use.
+ *
+ * Unsalted digests of emails, phone numbers and names are trivially reversed
+ * with rainbow tables. A per-document salt defeats that while keeping hashes
+ * stable inside the document, so repeated runs still join up. The trade-off is
+ * that the same input hashes differently in a different spreadsheet.
+ */
+function getDocumentSalt_() {
+  const properties = PropertiesService.getDocumentProperties();
+  let salt = properties.getProperty(ANONFLOW_SALT_PROPERTY);
+
+  if (!salt) {
+    salt = Utilities.getUuid() + Utilities.getUuid();
+    properties.setProperty(ANONFLOW_SALT_PROPERTY, salt);
+  }
+
+  return salt;
+}
+
+/**
+ * Hashes a value with the document salt. SHA-256 unless MD5 is explicitly
+ * requested by an older saved rule.
  */
 function hashValue(value, type) {
   const bytes = Utilities.computeDigest(
-    type === 'sha256' ? Utilities.DigestAlgorithm.SHA_256 : Utilities.DigestAlgorithm.MD5,
-    value,
+    type === 'md5' ? Utilities.DigestAlgorithm.MD5 : Utilities.DigestAlgorithm.SHA_256,
+    getDocumentSalt_() + '|' + value,
     Utilities.Charset.UTF_8
   );
-  
+
   return bytes.map(byte => (byte + 256).toString(16).slice(-2)).join('');
+}
+
+/**
+ * Maps a string onto one of `buckets` slots, deterministically within this
+ * document. Used so identical inputs always land in the same category.
+ */
+function stableBucketFor_(value, buckets) {
+  const bytes = Utilities.computeDigest(
+    Utilities.DigestAlgorithm.SHA_256,
+    getDocumentSalt_() + '|category|' + value,
+    Utilities.Charset.UTF_8
+  );
+
+  let acc = 0;
+  for (let i = 0; i < 4; i++) {
+    acc = (acc * 256 + ((bytes[i] + 256) % 256)) % 2147483647;
+  }
+
+  return acc % buckets;
 }
 
 /**
@@ -340,8 +385,9 @@ function categorizeValue(value, categories) {
     return 'Other';
   }
   
-  // Text categorization based on first character or random assignment
-  const index = Math.floor(Math.random() * categories.length);
+  // Text categorization must be deterministic: a random pick would send the
+  // same input to different categories on every cell, destroying data utility.
+  const index = stableBucketFor_(value.toString(), categories.length);
   return categories[index].label || `Category ${index + 1}`;
 }
 
@@ -549,7 +595,7 @@ function previewAnonymization(columnIndex, method, options = {}) {
       
       switch (method) {
         case 'hash':
-          return hashValue(value.toString(), options.hashType || 'md5');
+          return hashValue(value.toString(), options.hashType || 'sha256');
         case 'mask':
           return maskValue(value.toString(), options.maskPattern || '****');
         case 'partial_mask':
@@ -581,4 +627,16 @@ function previewAnonymization(columnIndex, method, options = {}) {
  */
 function include(filename) {
   return HtmlService.createHtmlOutputFromFile(filename).getContent();
+}
+
+/**
+ * Runs once, the moment the add-on is installed.
+ *
+ * Without this the menu only appears the next time the file is opened, so a
+ * new user installs the add-on, looks at an unchanged spreadsheet, and
+ * reasonably concludes it is broken. onOpen builds the same menu, so this
+ * simply runs it now.
+ */
+function onInstall(e) {
+  onOpen(e);
 }

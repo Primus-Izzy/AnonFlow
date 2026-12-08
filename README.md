@@ -11,13 +11,30 @@ AnonFlow is a Google Sheets add-on designed to help users anonymize sensitive da
 *   **Data Scrambling:**
     *   Randomly reorder data within a column to break direct links to individuals.
 *   **Data Hashing:**
-    *   Replace sensitive text (e.g., names, email addresses) with irreversible hash values.
+    *   Replace sensitive text (e.g., names, email addresses) with salted SHA-256 hashes. See "Hashing and categorisation behaviour" below for what the salt means for reproducibility.
 *   **Data Masking/Redaction:**
     *   Replace parts of sensitive data with generic characters (e.g., `****-****-1234` for credit card numbers).
 *   **Categorical Anonymization:**
     *   Replace specific values with generic categories (e.g., replacing exact ages with age ranges).
 *   **New Sheet Generation:**
     *   Generate a new sheet or spreadsheet with the anonymized data, leaving the original data untouched.
+
+## 2a. Hashing and categorisation behaviour
+
+**Hashing is salted per document.** The first time a hash rule runs in a spreadsheet, AnonFlow generates a random salt and stores it in that document's Document Properties. Every hash in that spreadsheet is `SHA-256(salt + "|" + value)`.
+
+Why: an unsalted digest of an email address or phone number is trivially reversed with a rainbow table, which makes "hashed" data no safer than the original for the exact fields people most want to protect.
+
+What this means in practice:
+
+*   The same input always produces the same hash **within one spreadsheet**, so joins and counts still work.
+*   The same input produces a **different** hash in a different spreadsheet, because each document has its own salt.
+*   Hashes produced before this change (unsalted MD5) will **not** match hashes produced now. Re-run anonymisation on any dataset that needs to line up with newly hashed output. Do not mix old and new output in the same analysis.
+*   Deleting the document's properties (or copying data into a fresh spreadsheet and re-hashing) produces a new salt and therefore new hashes.
+
+MD5 is no longer offered in the UI. SHA-256 is used for all new rules.
+
+**Categorisation is deterministic.** Text values are mapped to a category by hashing the value with the document salt and selecting a bucket from that digest, so identical inputs always land in the same category. (Earlier builds picked a category at random per cell, which produced different outputs for identical inputs and destroyed the analytical value of the result.)
 
 ## 3. Technical Stack
 
